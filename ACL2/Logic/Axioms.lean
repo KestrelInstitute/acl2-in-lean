@@ -1,0 +1,888 @@
+/-
+Copyright (C) 2026 Kestrel Institute (http://www.kestrel.edu)
+License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
+Author: Alessandro Coglio (www.alessandrocoglio.info)
+-/
+
+import Mathlib.Data.Finset.Basic
+import ACL2.Logic.Abbreviations
+import ACL2.Logic.CommonLispSymbols
+
+namespace ACL2.Logic
+
+def axiomEqualityForEqual : Formula :=
+  let x1y1 := .eq varX1 varY1
+  let x2y2 := .eq varX2 varY2
+  let x1x2 := .eq varX1 varX2
+  let y1y2 := .eq varY1 varY2
+  Formula.impList [x1y1, x2y2, x1x2] y1y2
+
+def axiomReflexivity : Formula :=
+  .eq varX varX
+
+def axiomTIsNotNil : Formula := -- axiom 1
+  .neq symT constNil
+
+def axiomEqualDefT : Formula := -- axiom 2
+  .imp (.eq varX varY) (.eq (callEqual varX varY) symT)
+
+def axiomEqualDefNil : Formula := -- axiom 3
+  .imp (.neq varX varY) (.eq (callEqual varX varY) constNil)
+
+def axiomIfDefNil : Formula := -- axiom 4
+  .imp (.eq varX constNil) (.eq (callIf varX varY varZ) varZ)
+
+def axiomIfDefNotNil : Formula := -- axiom 5
+  .imp (.neq varX constNil) (.eq (callIf varX varY varZ) varY)
+
+def axiomNotDef : Formula := -- axiom 6
+  .eq (callNot varP) (callIf varP constNil symT)
+
+def axiomImpliesDef : Formula := -- axiom 7
+  .eq (callImplies varP varQ) (callIf varP (callIf varQ symT constNil) symT)
+
+def axiomIffDef : Formula := -- axiom 8
+  .eq (callIff varP varQ)
+      (Term.and [callImplies varP varQ, callImplies varQ varP])
+
+def axiomBooleanpDef : Formula := -- axiom 9
+  .eq (callBooleanp varX)
+      (callIf (callEqual varX symT) symT (callEqual varX constNil))
+
+def axiomAcl2NumberpDef : Formula := -- axiom 11
+  .eq (callAcl2Numberp varX)
+      (Term.or [callComplexRationalp varX, callRationalp varX])
+
+def axiomFixDef : Formula := -- axiom 18
+  .eq (callFix varX)
+      (callIf (callAcl2Numberp varX) varX constZero)
+
+def axiomCharacterListpDef : Formula := -- axiom 53
+  .eq (callCharacterListp varL)
+      (callIf (callConsp varL)
+              (Term.and [callCharacterp (callCar varL),
+                         callCharacterListp (callCdr varL)])
+              (callEqual varL constNil))
+
+def axiomMemberSymbolNameDef : Formula := -- axiom 66
+  .eq (callMemberSymbolName varStr varL)
+      (callIf (callNot (callConsp varL))
+              constNil
+              (callIf (callEqual varStr (callSymbolName (callCar varL)))
+                      varL
+                      (callMemberSymbolName varStr (callCdr varL))))
+
+def axiomAtomDef : Formula := -- axiom 80.1
+  .eq (callAtom varX)
+      (callNot (callConsp varX))
+
+def axiomMakeCharacterListDef : Formula := -- axiom 80.2
+  .eq (callMakeCharacterList varX)
+      (callIf (callAtom varX)
+              constNil
+              (callIf (callCharacterp (callCar varX))
+                      (callCons (callCar varX)
+                                (callMakeCharacterList (callCdr varX)))
+                      (callCons (callCodeChar constZero)
+                                (callMakeCharacterList (callCdr varX)))))
+
+def axiomNatpDef : Formula :=
+  .eq (callNatp varX)
+      (Term.and [callIntegerp varX, .leq constZero varX])
+
+def axiomPospDef : Formula :=
+  .eq (callPosp varX)
+      (Term.and [callIntegerp varX, callLessThan constZero varX])
+
+def axiomOFinpDef : Formula :=
+  .eq (callOFinp varX)
+      (callAtom varX)
+
+def axiomOFirstExptDef : Formula :=
+  .eq (callOFirstExpt varX)
+      (callIf (callOFinp varX) constZero (.caar varX))
+
+def axiomOFirstCoeffDef : Formula :=
+  .eq (callOFirstCoeff varX)
+      (callIf (callOFinp varX) varX (.cdar varX))
+
+def axiomORstDef : Formula :=
+  .eq (callORst varX)
+      (callCdr varX)
+
+def axiomOLessThanDef : Formula := -- axiom 89 (e0-ord-<)
+  .eq (callOLessThan varX varY)
+      (callIf (callOFinp varX)
+              (Term.or [callNot (callOFinp varY),
+                        callLessThan varX varY])
+              (callIf (callOFinp varY)
+                      constNil
+                      (callIf (callNot (callEqual (callOFirstExpt varX)
+                                                  (callOFirstExpt varY)))
+                              (callOLessThan (callOFirstExpt varX)
+                                             (callOFirstExpt varY))
+                              (callIf (callNot (callEqual
+                                                (callOFirstCoeff varX)
+                                                (callOFirstCoeff varY)))
+                                      (callLessThan (callOFirstCoeff varX)
+                                                    (callOFirstCoeff varY))
+                                      (callOLessThan (callORst varX)
+                                                     (callORst varY))))))
+
+def axiomOPDef : Formula := -- axiom 90 (e0-ordinalp)
+  .eq (callOP varX)
+      (callIf (callOFinp varX)
+              (callNatp varX)
+              (Term.and [callConsp (callCar varX),
+                         callOP (callOFirstExpt varX),
+                         callNot (callEqual constZero (callOFirstExpt varX)),
+                         callPosp (callOFirstCoeff varX),
+                         callOP (callORst varX),
+                         callOLessThan (callOFirstExpt (callORst varX))
+                                       (callOFirstExpt varX)]))
+
+def axiomLenDef : Formula := -- axiom 91
+  .eq (callLen varX)
+      (callIf (callConsp varX)
+              (.add [constOne, callLen (callCdr varX)])
+              constZero)
+
+def axiomLengthDef : Formula := -- axiom 92
+  .eq (callLength varX)
+      (callIf (callStringp varX)
+              (callLen (callCoerce varX symList))
+              (callLen varX))
+
+def axiomIntegerAbsDef : Formula := -- axiom 93
+  .eq (callIntegerAbs varX)
+      (callIf (callIntegerp varX)
+              (callIf (callLessThan varX constZero)
+                      (.neg varX)
+                      varX)
+              constZero)
+
+def axiomAcl2CountDef : Formula := -- axiom 94
+  .eq (callAcl2Count varX)
+      (callIf (callConsp varX)
+              (.add [constOne,
+                     callAcl2Count (callCar varX),
+                     callAcl2Count (callCdr varX)])
+              (callIf (callRationalp varX)
+                      (callIf (callIntegerp varX)
+                              (callIntegerAbs varX)
+                              (.add [callIntegerAbs (callNumerator varX),
+                                     callDenominator varX]))
+                      (callIf (callComplexRationalp varX)
+                               -- complex/complex-rationalp
+                              (.add [constOne,
+                                     callAcl2Count (callRealpart varX),
+                                     callAcl2Count (callImagpart varX)])
+                              (callIf (callStringp varX)
+                                      (callLength varX)
+                                      constZero))))
+
+def axiomSymbolListpDef : Formula := -- symbol-listp
+  .eq (callSymbolListp varLst)
+      (callIf (callAtom varLst)
+              (callEqual varLst constNil)
+              (Term.and [callSymbolp (callCar varLst),
+                         callSymbolListp (callCdr varLst)]))
+
+def axiomMemberEqualDef : Formula := -- member-equal
+  .eq (callMemberEqual varX varLst)
+      (callIf (callAtom varLst)
+              constNil
+              (callIf (callEqual varX (callCar varLst))
+                      varLst
+                      (callMemberEqual varX (callCdr varLst))))
+
+def axiomNoDuplicatespEqualDef : Formula := -- no-duplicatesp-equal
+  .eq (callNoDuplicatespEqual varL)
+      (callIf (callAtom varL)
+              symT
+              (callIf (callMemberEqual (callCar varL)
+                                       (callCdr varL))
+                      constNil
+                      (callNoDuplicatespEqual (callCdr varL))))
+
+def axiomBadAtomDef : Formula := -- bad-atom
+  .eq (callBadAtom varX)
+      (callNot (Term.or [callConsp varX,
+                         callAcl2Numberp varX,
+                         callSymbolp varX,
+                         callCharacterp varX,
+                         callStringp varX]))
+
+def formulaAxioms : Finset Formula :=
+  {axiomEqualityForEqual,
+   axiomReflexivity,
+   axiomTIsNotNil,
+   axiomEqualDefT,
+   axiomEqualDefNil,
+   axiomIfDefNil,
+   axiomIfDefNotNil,
+   axiomNotDef,
+   axiomImpliesDef,
+   axiomIffDef,
+   axiomBooleanpDef,
+   axiomAcl2NumberpDef,
+   axiomFixDef,
+   axiomCharacterListpDef,
+   axiomMemberSymbolNameDef,
+   axiomAtomDef,
+   axiomMakeCharacterListDef,
+   axiomNatpDef,
+   axiomPospDef,
+   axiomOFinpDef,
+   axiomOFirstExptDef,
+   axiomOFirstCoeffDef,
+   axiomORstDef,
+   axiomOLessThanDef,
+   axiomOPDef,
+   axiomLenDef,
+   axiomLengthDef,
+   axiomIntegerAbsDef,
+   axiomAcl2CountDef,
+   axiomSymbolListpDef,
+   axiomMemberEqualDef,
+   axiomNoDuplicatespEqualDef,
+   axiomBadAtomDef}
+
+def axiomBooleanValuedFunctions : Term := -- axiom 10
+  Term.and [callBooleanp (callComplexRationalp varX),
+            callBooleanp (callRationalp varX),
+            callBooleanp (callIntegerp varX),
+            callBooleanp (callEqual varX varY),
+            callBooleanp (callConsp varX),
+            callBooleanp (callSymbolp varX),
+            callBooleanp (callStringp varX),
+            callBooleanp (callCharacterp varX), -- booleanp-characterp
+            callBooleanp (callLessThan varX varY)]
+
+def axiomDisjointComplexRationalpAndRationalp : Term := -- axiom 12
+  Term.and [callImplies (callComplexRationalp varX)
+                        (callNot (callRationalp varX)),
+            callImplies (callRationalp varX)
+                        (callNot (callComplexRationalp varX))]
+
+def axiomIntegerImpliesRational : Term := -- axiom 13, integer-implies-rational
+  callImplies (callIntegerp varX) (callRationalp varX)
+
+def axiomDisjointness : Term := -- axiom 14
+  Term.and [callImplies (callAcl2Numberp varX)
+                        (callNot (callCharacterp varX)),
+            callImplies (callAcl2Numberp varX)
+                        (callNot (callConsp varX)),
+            callImplies (callAcl2Numberp varX)
+                        (callNot (callStringp varX)),
+            callImplies (callAcl2Numberp varX)
+                        (callNot (callSymbolp varX)),
+            callImplies (callCharacterp varX)
+                        (callNot (callAcl2Numberp varX)),
+            callImplies (callCharacterp varX)
+                        (callNot (callConsp varX)),
+            callImplies (callCharacterp varX)
+                        (callNot (callStringp varX)),
+            callImplies (callCharacterp varX)
+                        (callNot (callSymbolp varX)),
+            callImplies (callConsp varX)
+                        (callNot (callAcl2Numberp varX)),
+            callImplies (callConsp varX)
+                        (callNot (callCharacterp varX)),
+            callImplies (callConsp varX)
+                        (callNot (callStringp varX)),
+            callImplies (callConsp varX)
+                        (callNot (callSymbolp varX)),
+            callImplies (callStringp varX)
+                        (callNot (callAcl2Numberp varX)),
+            callImplies (callStringp varX)
+                        (callNot (callCharacterp varX)),
+            callImplies (callStringp varX)
+                        (callNot (callConsp varX)),
+            callImplies (callStringp varX)
+                        (callNot (callSymbolp varX)),
+            callImplies (callSymbolp varX)
+                        (callNot (callAcl2Numberp varX)),
+            callImplies (callSymbolp varX)
+                        (callNot (callCharacterp varX)),
+            callImplies (callSymbolp varX)
+                        (callNot (callConsp varX)),
+            callImplies (callSymbolp varX)
+                        (callNot (callStringp varX))]
+
+def axiomClosure : Term := -- axiom 15, closure
+  Term.and [callAcl2Numberp (.add [varX, varY]),
+            callAcl2Numberp (.mul [varX, varY]),
+            callAcl2Numberp (.neg varX),
+            callAcl2Numberp (.inv varX)]
+
+def axiomAssociativityOfPlus : Term := -- axiom 16, associativity-of-+
+  callEqual (.add [.add [varX, varY], varZ]) (.add [varX, .add [varY, varZ]])
+
+def axiomCommutativityOfPlus : Term := -- axiom 17, commutativity-of-+
+  callEqual (.add [varX, varY]) (.add [varY, varX])
+
+def axiomUnicityOf0 : Term := -- axiom 19, unicity-of-0
+  callEqual (.add [constZero, varX]) (callFix varX)
+
+def axiomInverseOfPlus : Term := -- axiom 20, inverse-of-+
+  callEqual (.add [varX, .neg varX]) constZero
+
+def axiomAssociativityOfTimes : Term := -- axiom 21, associativity-of-*
+  callEqual (.mul [.mul [varX, varY], varZ]) (.mul [varX, .mul [varY, varZ]])
+
+def axiomCommutativityOfTimes : Term := -- axiom 22, commutativity-of-*
+  callEqual (.mul [varX, varY]) (.mul [varY, varX])
+
+def axiomUnicityOf1 : Term := -- axiom 23, unicity-of-1
+  callEqual (.mul [constOne, varX]) (callFix varX)
+
+def axiomInverseOfTimes : Term := -- axiom 24, inverse-of-*
+  callImplies (Term.and [callAcl2Numberp varX,
+                         callNot (callEqual varX constZero)])
+              (callEqual (.mul [varX, .inv varX]) constOne)
+
+def axiomDistributivity : Term := -- axiom 25, distributivity
+  callEqual (.mul [varX, .add [varY, varZ]])
+            (.add [.mul [varX, varY], .mul [varX, varZ]])
+
+def axiomLessThanOnOthers : Term := -- axiom 26, <-on-others
+  callEqual (callLessThan varX varY)
+            (callLessThan (.add [varX, .neg varY]) constZero)
+
+def axiomZero : Term := -- axiom 27, zero
+  callNot (callLessThan constZero constZero)
+
+def axiomTrichotomy : Term := -- axiom 28, trichotomy
+  Term.and [callImplies (callAcl2Numberp varX)
+                        (Term.or [callLessThan constZero varX,
+                                  callEqual varX constZero,
+                                  callLessThan constZero (.neg varX)]),
+            Term.or [callNot (callLessThan constZero varX),
+                     callNot (callLessThan constZero (.neg varX))]]
+
+def axiomPositive : Term := -- axiom 29, positive
+  Term.and [callImplies (Term.and [callLessThan constZero varX,
+                                   callLessThan constZero varY])
+                        (callLessThan constZero (.add [varX, varY])),
+            callImplies (Term.and [callRationalp varX, -- real/rationalp
+                                   callRationalp varY, -- real/rationalp
+                                   callLessThan constZero varX,
+                                   callLessThan constZero varY])
+                        (callLessThan constZero (.mul [varX, varY]))]
+
+def axiomRationalImplies1 : Term := -- axiom 30, rational-implies1
+  callImplies (callRationalp varX)
+              (Term.and [callIntegerp (callDenominator varX),
+                         callIntegerp (callNumerator varX),
+                         callLessThan constZero (callDenominator varX)])
+
+def axiomRationalImplies2 : Term := -- axiom 31, rational-implies2
+  callImplies (callRationalp varX)
+              (callEqual (.mul [callNumerator varX,
+                                -- factors swapped in ACL2 sources
+                                .inv (callDenominator varX)])
+                         varX)
+
+def axiomComplexImplies1 : Term := -- axiom 32, complex-implies1
+  Term.and [callRationalp (callRealpart varX), -- real/rationalp
+            callRationalp (callImagpart varX)] -- real/rationalp
+
+def axiomComplexDefinition : Term := -- axiom 33, complex-definition
+  callImplies (Term.and [callRationalp varX, -- real/rationalp
+                         callRationalp varY]) -- real/rationalp
+              (callEqual (callComplex varX varY)
+                         (.add [varX, .mul [.complex 0 1, varY]]))
+
+def axiomSquareOfI : Term := -- axiom 34
+  callEqual (.mul [.complex 0 1, .complex 0 1]) (.int (-1))
+
+def axiomNonzeroImagpart : Term := -- axiom 35, nonzero-imagpart
+  callImplies (callComplexRationalp varX) -- complex/complex-rationalp
+              (callNot (callEqual constZero (callImagpart varX)))
+
+def axiomRealpartImagpartElim : Term := -- axiom 36, realpart-imagpart-elim
+  callImplies (callAcl2Numberp varX)
+              (callEqual (callComplex (callRealpart varX) (callImagpart varX))
+                         varX)
+
+def axiomRealpartComplex : Term := -- axiom 37, realpart-complex
+  callImplies (Term.and [callRationalp varX, -- real/rationalp
+                         callRationalp varY]) -- real/rationalp
+              (callEqual (callRealpart (callComplex varX varY))
+                         varX)
+
+def axiomImagpartComplex : Term := -- axiom 38, imagpart-complex
+  callImplies (Term.and [callRationalp varX, -- real/rationalp
+                         callRationalp varY]) -- real/rationalp
+              (callEqual (callImagpart (callComplex varX varY))
+                         varY)
+
+def axiomNonnegativeProduct : Term := -- axiom 39, nonnegative-product
+  callImplies (callRationalp varX) -- real/rationalp
+              (.leq constZero (.mul [varX, varX]))
+              -- and (real/rationalp (* x x))
+
+def axiomInteger0 : Term := -- axiom 40, integer-0
+  callIntegerp constZero
+
+def axiomInteger1 : Term := -- axiom 41
+  callIntegerp constOne
+
+def axiom0LessThan1 : Term := -- axiom 42
+  callLessThan constZero constOne
+
+def axiomIntegerStep : Term := -- axiom 43, integer-step
+  callImplies (callIntegerp varX)
+              (Term.and [callIntegerp (.add [varX, constOne]),
+                         callIntegerp (.add [varX, .int (-1)])])
+
+def axiomLowestTerms : Term := -- axiom 44, lowest-terms
+  callImplies (Term.and [callIntegerp varN,
+                         callRationalp varX,
+                         callIntegerp varR,
+                         callIntegerp varQ,
+                         callLessThan constZero varN,
+                         callEqual (callNumerator varX) (.mul [varN, varR]),
+                         callEqual (callDenominator varX) (.mul [varN, varQ])])
+              (callEqual varN constOne)
+
+def axiomConspCons : Term := -- axiom 45
+  callConsp (callCons varX varY)
+
+def axiomCarCdrElim : Term := -- axiom 46, car-cdr-elim
+  callImplies (callConsp varX)
+              (callEqual (callCons (callCar varX) (callCdr varX))
+                         varX)
+
+def axiomCarCons : Term := -- axiom 47, car-cons
+  callEqual (callCar (callCons varX varY)) varX
+
+def axiomCdrCons : Term := -- axiom 48, cdr-cons
+  callEqual (callCdr (callCons varX varY)) varY
+
+def axiomCharCodeType : Term := -- axiom 49
+  Term.and [callIntegerp (callCharCode varX),
+            .leq constZero (callCharCode varX),
+            callLessThan (callCharCode varX) (.nat 256)] -- char-code-linear
+
+def axiomCodeCharType : Term := -- axiom 50, code-char-type
+  callCharacterp (callCodeChar varN)
+
+def axiomCodeCharCharCodeIsIdentity : Term :=
+  -- axiom 51, code-char-char-code-is-identity
+  callImplies (callCharacterp varC)
+              (callEqual (callCodeChar (callCharCode varC)) varC)
+
+def axiomCharCodeCodeCharIsIdentity : Term :=
+  -- axiom 52, char-code-code-char-is-identity
+  callImplies (Term.and [callIntegerp varN,
+                         .leq constZero varN,
+                         callLessThan varN (.nat 256)])
+              (callEqual (callCharCode (callCodeChar varN)) varN)
+
+def axiomCoerceInverse1 : Term := -- axiom 54, coerce-inverse-1
+  callImplies (callCharacterListp varX)
+              (callEqual (callCoerce (callCoerce varX constString) symList)
+                         varX)
+
+def axiomCoerceInverse2 : Term := -- axiom 55, coerce-inverse-2
+  callImplies (callStringp varX)
+              (callEqual (callCoerce (callCoerce varX symList) constString)
+                         varX)
+
+def axiomStringpCoerce : Term := -- axiom 56
+  callStringp (callCoerce varX constString)
+
+def axiomCharacterListpCoerce : Term := -- axiom 57, character-listp-coerce
+  callCharacterListp (callCoerce varX symList)
+
+def axiomSymbolPackageNamePkgWitnessName : Term :=
+  -- axiom 58 (even-numbered conjuncts), symbol-package-name-pkg-witness-name
+  callEqual (callSymbolPackageName (callPkgWitness varPkgName))
+            (callIf (Term.and [callStringp varPkgName,
+                               callNot (callEqual varPkgName
+                                                  (.stringAscii ""))])
+                    varPkgName
+                    (.stringAscii "ACL2"))
+
+def axiomSymbolNamePkgWitness : Term :=
+  -- axiom 58 (odd-numbered conjuncts), symbol-name-pkg-witness
+  callEqual (callSymbolName (callPkgWitness varPkgName))
+            (.stringAscii "ACL2-PKG-WITNESS")
+
+def axiomNilSymbol : Term := -- axiom 59, related to nil-is-not-circular
+  callEqual constNil symNil
+
+def axiomStringSymbol : Term := -- axiom 59, related to string-is-not-circular
+  callEqual constString symString
+
+def axiomStringpSymbolNameAndPackageName : Term := -- axiom 60
+  Term.and [callStringp (callSymbolName varX),
+            -- stringp-symbol-package-name:
+            callStringp (callSymbolPackageName varX)]
+
+def axiomSymbolpInternInPackageOfSymbol : Term :=
+  -- axiom 61, symbolp-intern-in-package-of-symbol
+  callSymbolp (callInternInPackageOfSymbol varX varY)
+
+def axiomInternInPackageOfSymbolSymbolName : Term :=
+  -- axiom 62, intern-in-package-of-symbol-symbol-name
+  callImplies (Term.and [callSymbolp varX,
+                         callEqual (callSymbolPackageName varX)
+                                   (callSymbolPackageName varY)])
+              (callEqual (callInternInPackageOfSymbol (callSymbolName varX)
+                                                      varY)
+                         varX)
+
+def axiomSymbolNameInternInPackageOfSymbol : Term :=
+  -- axiom 63, symbol-name-intern-in-package-of-symbol
+  callImplies (Term.and [callStringp varX,
+                         callSymbolp varY])
+              (callEqual (callSymbolName
+                          (callInternInPackageOfSymbol varX varY))
+                         varX)
+
+def axiomLispPackage : Term :=
+  callEqual (callPkgImports (.stringAscii "COMMON-LISP"))
+            constNil
+
+def axiomKeywordPackage : Term := -- keyword-package
+  callEqual (callPkgImports (.stringAscii "KEYWORD"))
+            constNil
+
+def axiomAcl2Package : Term := -- acl2-package
+  callEqual (callPkgImports (.stringAscii "ACL2"))
+            (.list (commonLispSymbolsFromMainLispPackage.map .symbol))
+
+def axiomAcl2InputChannelPackage : Term := -- acl2-input-channel-package
+  callEqual (callPkgImports (.stringAscii "ACL2-INPUT-CHANNEL"))
+            constNil
+
+def axiomAcl2OutputChannelPackage : Term := -- acl2-output-channel-package
+  callEqual (callPkgImports (.stringAscii "ACL2-OUTPUT-CHANNEL"))
+            constNil
+
+def axiomSymbolPackageNameInternInPackageOfSymbol : Term :=
+  -- symbol-package-name-intern-in-package-of-symbol
+  callImplies (Term.and [callStringp varX,
+                         callSymbolp varY,
+                         callNot (callMemberSymbolName
+                                  varX
+                                  (callPkgImports
+                                   (callSymbolPackageName varY)))])
+              (callEqual (callSymbolPackageName
+                          (callInternInPackageOfSymbol varX varY))
+                         (callSymbolPackageName varY))
+
+-- axiom 64 follows from
+-- axiomSymbolPackageNameInternInPackageOfSymbol and
+-- axiomAcl2InputChannelPackage
+
+-- axiom 65 follows from
+-- axiomSymbolPackageNameInternInPackageOfSymbol and
+-- axiomAcl2OutputChannelPackage
+
+-- axiom 67 follows from
+-- axiomSymbolPackageNameInternInPackageOfSymbol and
+-- axiomAcl2Package
+
+def axiomInternInPackageOfSymbolIsIdentity : Term :=
+  -- intern-in-package-of-symbol-is-identity
+  callImplies (Term.and [callStringp varX,
+                         callSymbolp varY,
+                         callMemberSymbolName
+                          varX
+                          (callPkgImports (callSymbolPackageName varY))])
+              (callEqual (callInternInPackageOfSymbol varX varY)
+                         (callCar
+                          (callMemberSymbolName
+                           varX
+                           (callPkgImports (callSymbolPackageName varY)))))
+
+-- axiom 68, with ACL2's list, follows from
+-- axiomInternInPackageOfSymbolIsIdentity and
+-- axiomAcl2Package
+
+-- axiom 69 follows from
+-- axiomSymbolPackageNameInternInPackageOfSymbol and
+-- axiomKeywordPackage
+
+-- axiom 70, with "COMMON-LISP" for "LISP", follows from
+-- axiomSymbolPackageNameInternInPackageOfSymbol and
+-- axiomLispPackage
+
+def axiomCompletionOfPlus : Term := -- axiom 71, completion-of-+
+  callEqual (.add [varX, varY])
+            (callIf (callAcl2Numberp varX)
+                    (callIf (callAcl2Numberp varY)
+                            (.add [varX, varY])
+                            varX)
+                    (callIf (callAcl2Numberp varY)
+                            varY
+                            constZero))
+
+def axiomCompletionOfTimes : Term := -- axiom 72, completion-of-*
+  callEqual (.mul [varX, varY])
+            (callIf (callAcl2Numberp varX)
+                    (callIf (callAcl2Numberp varY)
+                            (.mul [varX, varY])
+                            constZero)
+                    constZero)
+
+def axiomCompletionOfUnaryMinus : Term := -- axiom 73, completion-of-unary-minus
+  callEqual (.neg varX)
+            (callIf (callAcl2Numberp varX)
+                    (.neg varX)
+                    constZero)
+
+def axiomCompletionOfUnarySlash : Term := -- axiom 74, completion-of-unary-/
+  callEqual (.inv varX)
+            (callIf (Term.and [callAcl2Numberp varX,
+                               callNot (callEqual varX constZero)])
+                    (.inv varX)
+                    constZero)
+
+def axiomCompletionOfLessThan : Term := -- axiom 75, completion-of-<
+  callEqual
+   (callLessThan varX varY)
+   (callIf (Term.and [callRationalp varX,  -- real/rationalp
+                      callRationalp varY]) -- real/rationalp
+           (callLessThan varX varY)
+           (Term.let
+            [(acl2Sym "X1",
+              callIf (callAcl2Numberp varX) varX constZero),
+             (acl2Sym "Y1",
+              callIf (callAcl2Numberp varY) varY constZero)]
+            (Term.or [callLessThan (callRealpart varX1)
+                                   (callRealpart varY1),
+                      Term.and [callEqual (callRealpart varX1)
+                                          (callRealpart varY1),
+                                callLessThan (callImagpart varX1)
+                                             (callImagpart varY1)]])))
+
+def axiomCompletionOfCar : Term := -- axiom 76, completion-of-car
+  callEqual (callCar varX)
+            (callIf (callConsp varX)
+                    (callCar varX)
+                    constNil)
+
+def axiomCompletionOfCdr : Term := -- axiom 77, completion-of-cdr
+  callEqual (callCdr varX)
+            (callIf (callConsp varX)
+                    (callCdr varX)
+                    constNil)
+
+def axiomCompletionOfCharCode : Term := -- axiom 78, completion-of-char-code
+  callEqual (callCharCode varX)
+            (callIf (callCharacterp varX)
+                    (callCharCode varX)
+                    constZero)
+
+def axiomCompletionOfCodeChar : Term := -- axiom 79, completion-of-code-char
+  callEqual (callCodeChar varX)
+            (callIf (Term.and [callIntegerp varX,
+                               .geq varX constZero,
+                               callLessThan varX (.nat 256)])
+                    (callCodeChar varX)
+                    (callCodeChar constZero))
+
+def axiomCompletionOfComplex : Term := -- axiom 80, completion-of-complex
+  callEqual (callComplex varX varY)
+            (callComplex (callIf (callRationalp varX) -- real/rationalp
+                                 varX
+                                 constZero)
+                         (callIf (callRationalp varY) -- real/rationalp
+                                 varY
+                                 constZero))
+
+def axiomCompletionOfCoerce : Term := -- axiom 81, completion-of-coerce
+  callEqual (callCoerce varX varY)
+            (callIf (callEqual varY symList)
+                    (callIf (callStringp varX)
+                            (callCoerce varX symList)
+                            constNil)
+                    (callCoerce (callMakeCharacterList varX)
+                                constString))
+
+def axiomCompletionOfDenominator : Term :=
+  -- axiom 82, completion-of-denominator
+  callEqual (callDenominator varX)
+            (callIf (callRationalp varX)
+                    (callDenominator varX)
+                    constOne)
+
+def axiomCompletionOfImagpart : Term := -- axiom 83, completion-of-imagpart
+  callEqual (callImagpart varX)
+            (callIf (callAcl2Numberp varX)
+                    (callImagpart varX)
+                    constZero)
+
+def axiomCompletionOfInternInPackageOfSymbol : Term :=
+  -- axiom 84, completion-of-intern-in-package-of-symbol
+  callEqual (callInternInPackageOfSymbol varX varY)
+            (callIf (Term.and [callStringp varX,
+                               callSymbolp varY])
+                    (callInternInPackageOfSymbol varX varY)
+                    constNil)
+
+def axiomCompletionOfNumerator : Term := -- axiom 85, completion-of-numerator
+  callEqual (callNumerator varX)
+            (callIf (callRationalp varX)
+                    (callNumerator varX)
+                    constZero)
+
+def axiomCompletionOfRealpart : Term := -- axiom 86, completion-of-realpart
+  callEqual (callRealpart varX)
+            (callIf (callAcl2Numberp varX)
+                    (callRealpart varX)
+                    constZero)
+
+def axiomCompletionOfSymbolName : Term := -- axiom 87, completion-of-symbol-name
+  callEqual (callSymbolName varX)
+            (callIf (callSymbolp varX)
+                    (callSymbolName varX)
+                    (.stringAscii ""))
+
+def axiomCompletionOfSymbolPackageName : Term :=
+  -- axiom 88, completion-of-symbol-package-name
+  callEqual (callSymbolPackageName varX)
+            (callIf (callSymbolp varX)
+                    (callSymbolPackageName varX)
+                    (.stringAscii ""))
+
+def axiomAcl2CountType : Term := -- axiom 95
+  Term.and [callIntegerp (callAcl2Count varX),
+            .leq constZero (callAcl2Count varX)]
+
+def axiomCompletionOfPkgImports : Term := -- completion-of-pkg-imports
+  callEqual (callPkgImports varX)
+            (callIf (callStringp varX)
+                    (callPkgImports varX)
+                    constNil)
+
+def axiomSymbolListpPkgImports : Term := -- symbol-listp-pkg-imports
+  callSymbolListp (callPkgImports varPkg)
+
+def axiomNoDuplicatespEqPkgImports : Term := -- no-duplicatesp-eq-pkg-imports
+  callNoDuplicatespEqual (callPkgImports varPkg)
+
+def axiomSymbolpPkgWitness : Term := -- symbolp-pkg-witness
+  callSymbolp (callPkgWitness varX)
+
+-- characterp-page, characterp-tab, characterp-rubout, characterp-return
+-- are subsumed by axiom 50, code-char-type
+
+def axiomBooleanpBadAtomLeq : Term := -- booleanp-bad-atom<=
+  Term.or [callEqual (callBadAtomLeq varX varY) symT,
+           callEqual (callBadAtomLeq varX varY) constNil]
+
+def axiomBadAtomLeqAntisymmetric : Term := -- bad-atom<=-antisymmetric
+  callImplies (Term.and [callBadAtom varX,
+                         callBadAtom varY,
+                         callBadAtomLeq varX varY,
+                         callBadAtomLeq varY varX])
+              (callEqual varX varY)
+
+def axiomBadAtomLeqTransitive : Term := -- bad-atom<=-transitive
+  callImplies (Term.and [callBadAtomLeq varX varY,
+                         callBadAtomLeq varY varZ,
+                         callBadAtom varX,
+                         callBadAtom varY,
+                         callBadAtom varZ])
+              (callBadAtomLeq varX varZ)
+
+def axiomBadAtomLeqTotal : Term := -- bad-atom<=-total
+  callImplies (Term.and [callBadAtom varX,
+                         callBadAtom varY])
+              (Term.or [callBadAtomLeq varX varY,
+                        callBadAtomLeq varY varX])
+
+def termAxioms : Finset Term :=
+  {axiomBooleanValuedFunctions,
+   axiomDisjointComplexRationalpAndRationalp,
+   axiomIntegerImpliesRational,
+   axiomDisjointness,
+   axiomClosure,
+   axiomAssociativityOfPlus,
+   axiomCommutativityOfPlus,
+   axiomUnicityOf0,
+   axiomInverseOfPlus,
+   axiomAssociativityOfTimes,
+   axiomCommutativityOfTimes,
+   axiomUnicityOf1,
+   axiomInverseOfTimes,
+   axiomDistributivity,
+   axiomLessThanOnOthers,
+   axiomZero,
+   axiomTrichotomy,
+   axiomPositive,
+   axiomRationalImplies1,
+   axiomRationalImplies2,
+   axiomComplexImplies1,
+   axiomComplexDefinition,
+   axiomSquareOfI,
+   axiomNonzeroImagpart,
+   axiomRealpartImagpartElim,
+   axiomRealpartComplex,
+   axiomImagpartComplex,
+   axiomNonnegativeProduct,
+   axiomInteger0,
+   axiomInteger1,
+   axiom0LessThan1,
+   axiomIntegerStep,
+   axiomLowestTerms,
+   axiomConspCons,
+   axiomCarCdrElim,
+   axiomCarCons,
+   axiomCdrCons,
+   axiomCharCodeType,
+   axiomCodeCharType,
+   axiomCodeCharCharCodeIsIdentity,
+   axiomCharCodeCodeCharIsIdentity,
+   axiomCoerceInverse1,
+   axiomCoerceInverse2,
+   axiomStringpCoerce,
+   axiomCharacterListpCoerce,
+   axiomSymbolPackageNamePkgWitnessName,
+   axiomSymbolNamePkgWitness,
+   axiomNilSymbol,
+   axiomStringSymbol,
+   axiomStringpSymbolNameAndPackageName,
+   axiomSymbolpInternInPackageOfSymbol,
+   axiomInternInPackageOfSymbolSymbolName,
+   axiomSymbolNameInternInPackageOfSymbol,
+   axiomLispPackage,
+   axiomKeywordPackage,
+   axiomAcl2Package,
+   axiomAcl2InputChannelPackage,
+   axiomAcl2OutputChannelPackage,
+   axiomSymbolPackageNameInternInPackageOfSymbol,
+   axiomInternInPackageOfSymbolIsIdentity,
+   axiomCompletionOfPlus,
+   axiomCompletionOfTimes,
+   axiomCompletionOfUnaryMinus,
+   axiomCompletionOfUnarySlash,
+   axiomCompletionOfLessThan,
+   axiomCompletionOfCar,
+   axiomCompletionOfCdr,
+   axiomCompletionOfCharCode,
+   axiomCompletionOfCodeChar,
+   axiomCompletionOfComplex,
+   axiomCompletionOfCoerce,
+   axiomCompletionOfDenominator,
+   axiomCompletionOfImagpart,
+   axiomCompletionOfInternInPackageOfSymbol,
+   axiomCompletionOfNumerator,
+   axiomCompletionOfRealpart,
+   axiomCompletionOfSymbolName,
+   axiomCompletionOfSymbolPackageName,
+   axiomAcl2CountType,
+   axiomCompletionOfPkgImports,
+   axiomSymbolListpPkgImports,
+   axiomNoDuplicatespEqPkgImports,
+   axiomSymbolpPkgWitness,
+   axiomBooleanpBadAtomLeq,
+   axiomBadAtomLeqAntisymmetric,
+   axiomBadAtomLeqTransitive,
+   axiomBadAtomLeqTotal}
