@@ -30,8 +30,11 @@ This formalization is based on:
   by Matt Kaufmann and J Strother Moore,
   which we reference as '[STD]' in the documentation.
 
-- The ACL2
-  [implementation](https://github.com/acl2/acl2),
+- The [ACL2+Books manual](http://acl2.org/doc),
+  which we reference as '[man]' in the documentation,
+  possibly extended with topic names, e.g. '[man:cons]'.
+
+- The [ACL2 implementation](https://github.com/acl2/acl2),
   which we reference as '[impl]' in the documentation.
 
 [pdl-url]: https://www.cs.utexas.edu/~moore/publications/km97a.pdf
