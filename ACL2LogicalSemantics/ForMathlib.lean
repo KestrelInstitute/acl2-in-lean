@@ -6,5 +6,12 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 import Mathlib.Data.String.Defs
 
+/-!
+# Mathlib Extensions
+
+These are candidate additions to Mathlib.
+-/
+
+/-- A digit character is an ASCII character. -/
 theorem Char.isAscii_of_isDigit {c : Char} (h : c.isDigit) : c.isAscii := by
   grind [Char.isDigit, Char.isAscii, Char.toNat]
