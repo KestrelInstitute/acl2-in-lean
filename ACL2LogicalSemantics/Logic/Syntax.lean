@@ -4,8 +4,57 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+/-!
+# Syntax of the ACL2 Logic
+
+We define an (abstract) syntax of the ACL2 logic.
+This corresponds to
+the formal terms in [PDL:4]
+and the formulas in [PDL:5],
+with the following modifications:
+
+- We only consider the first four primitive formal constants in [PDL:T2],
+  because [impl] now has a `pkg-witness` function
+  that plays the role of those witness constants.
+
+- Those four constants are represented directly, without preceding `quote`s.
+  The mapping from quoted constants to these logic terms
+  will be defined elsewhere, as part of the ACL2 logical semantics,
+  but not as part of the logic itself.
+  As far as the definition of the logic is concerned,
+  the `quote`s are unnecessary.
+
+- We put no syntactic restrictions on function and variable symbols,
+  because they are not needed to define the logic,
+  and belong to the concrete syntax,
+  which we plan to formalize as part of the ACL2 logical semantics,
+  to connect the surface syntax to the logic.
+
+- We define the syntax without reference to a history
+  and thus to the arities of functions.
+  In effect, as far as the definition of the ACL2 logic itself is concerned,
+  all function symbols are overloaded,
+  i.e. two functions with the same symbol but different arities
+  are independent functions.
+  Since the logic is first-order,
+  functions are always applied,
+  and so the arity is always explicit.
+-/
+
 namespace ACL2.Logic
 
+/-!
+## Symbols
+
+Symbols are used for variables and functions.
+-/
+
+/--
+A symbol consists of a package name and a symbol name, in ACL2's terminology.
+Both are ACL2 strings, which are isomorphic to lists of bytes.
+Thus we use lists of 8-bit unsigned integers to represent the strings here.
+Note that Lean's strings are Unicode, so not quite isomorphic to lists of bytes.
+-/
 structure Symbol where
   pack : List UInt8
   name : List UInt8
