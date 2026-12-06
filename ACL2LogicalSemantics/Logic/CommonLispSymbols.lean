@@ -5,7 +5,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
 import Mathlib.Data.String.Defs
-import ACL2.Logic.Syntax
+import ACL2LogicalSemantics.Logic.Syntax
 
 namespace ACL2.Logic
 

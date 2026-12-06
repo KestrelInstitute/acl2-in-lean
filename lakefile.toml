@@ -1,6 +1,6 @@
 name = "acl2"
 version = "0.1.0"
-defaultTargets = ["ACL2"]
+defaultTargets = ["ACL2LogicalSemantics"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,4 +11,4 @@ scope = "leanprover-community"
 rev = "v4.35.0"
 
 [[lean_lib]]
-name = "ACL2"
+name = "ACL2LogicalSemantics"

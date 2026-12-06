@@ -5,8 +5,8 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
 import Mathlib.Data.Finset.Basic
-import ACL2.Logic.Abbreviations
-import ACL2.Logic.CommonLispSymbols
+import ACL2LogicalSemantics.Logic.Abbreviations
+import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
 namespace ACL2.Logic
 

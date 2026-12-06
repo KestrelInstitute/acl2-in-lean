@@ -4,8 +4,8 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
-import ACL2.ForMathlib
-import ACL2.Logic
+import ACL2LogicalSemantics.ForMathlib
+import ACL2LogicalSemantics.Logic
 
 /-!
 # A Logical Semantics of ACL2

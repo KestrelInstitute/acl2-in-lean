@@ -4,8 +4,8 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
-import ACL2.Logic.Substitutions
-import ACL2.Logic.Axioms
+import ACL2LogicalSemantics.Logic.Substitutions
+import ACL2LogicalSemantics.Logic.Axioms
 
 namespace ACL2.Logic
 
