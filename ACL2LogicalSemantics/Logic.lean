@@ -10,3 +10,13 @@ import ACL2LogicalSemantics.Logic.Abbreviations
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 import ACL2LogicalSemantics.Logic.Axioms
 import ACL2LogicalSemantics.Logic.Provability
+
+/-!
+# A Definition of the Logic of ACL2
+
+The logic is the core of the ACL2 logical semantics,
+but the latter also includes
+linking the logic to the ACL2 concrete syntax,
+which we plan to do after we have formalized the logic,
+which is currently work in progress.
+-/
