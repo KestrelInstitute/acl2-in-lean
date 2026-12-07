@@ -127,9 +127,9 @@ Formulas for the measure conditions of the induction rule of inference [PDL:11].
 Here `σss` is the list of lists of substitutions
 `σ₁,₁, ..., σ₁,ₕ₁; ...; σₖ,₁, ..., σₖ,ₕₖ` in [PDL:11].
 -/
-def inductionMeasuress (m : Term) (qs : List Term) (σss : List (List Subst))
-                       (_lenProof : qs.length = σss.length := by simp)
-                       : List Formula :=
+def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
+                      (_lenProof : qs.length = σss.length := by simp)
+                      : List Formula :=
   List.flatten (List.zipWith (λ q σs => σs.map (inductionMeasure m q)) qs σss)
 
 --------------------------------------------------------------------------------
@@ -173,5 +173,5 @@ inductive Provable (Φ : Finset Formula) : Formula → Prop where
     Provable Φ (inductionBase p qs) →
     (∀ φ ∈ inductionSteps p qs σss lenProof, Provable Φ φ) →
     Provable Φ (inductionOrdinal m) →
-    (∀ φ ∈ inductionMeasuress m qs σss lenProof, Provable Φ φ) →
+    (∀ φ ∈ inductionMeasures m qs σss lenProof, Provable Φ φ) →
     Provable Φ (.neq p constNil)
