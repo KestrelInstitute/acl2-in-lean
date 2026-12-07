@@ -122,15 +122,6 @@ def inductionMeasure (m : Term) (q : Term) (σ : Subst) : Formula :=
   .neq (callImplies q (callOLessThan (m.subst σ) m)) constNil
 
 /--
-Formulas for some of the measure conditions of the induction rule of inference
-[PDL:11].
-
-Here `σs` is the list of substitutions `σᵢ,₁, ..., σᵢ,ₕᵢ` in [PDL:11].
--/
-def inductionMeasures (m : Term) (q : Term) (σs : List Subst) : List Formula :=
-  σs.map (inductionMeasure m q)
-
-/--
 Formulas for the measure conditions of the induction rule of inference [PDL:11].
 
 Here `σss` is the list of lists of substitutions
@@ -139,7 +130,7 @@ Here `σss` is the list of lists of substitutions
 def inductionMeasuress (m : Term) (qs : List Term) (σss : List (List Subst))
                        (_lenProof : qs.length = σss.length := by simp)
                        : List Formula :=
-  List.flatten (List.zipWith (inductionMeasures m) qs σss)
+  List.flatten (List.zipWith (λ q σs => σs.map (inductionMeasure m q)) qs σss)
 
 --------------------------------------------------------------------------------
 
