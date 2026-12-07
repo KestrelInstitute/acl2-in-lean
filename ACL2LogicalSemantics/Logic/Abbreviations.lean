@@ -168,19 +168,19 @@ def varZ : Term :=
 
 /-- The variable `X1` in the `ACL2` package. -/
 def varX1 : Term :=
-  varNameNum "X" 1
+  varName "X1"
 
 /-- The variable `X2` in the `ACL2` package. -/
 def varX2 : Term :=
-  varNameNum "X" 2
+  varName "X2"
 
 /-- The variable `Y1` in the `ACL2` package. -/
 def varY1 : Term :=
-  varNameNum "Y" 1
+  varName "Y1"
 
 /-- The variable `Y2` in the `ACL2` package. -/
 def varY2 : Term :=
-  varNameNum "Y" 2
+  varName "Y2"
 
 /-- The variable `LST` in the `ACL2` package. -/
 def varLst : Term :=
