@@ -652,10 +652,31 @@ def axiomDisjointComplexRationalpAndRationalp : Term :=
 
 ----------------------------------------
 
-def axiomIntegerImpliesRational : Term := -- axiom 13, integer-implies-rational
+/--
+Inclusion of `INTEGERP` in `RATIONALP`.
+
+This is axiom 13 in [PDL:9.3],
+and is isomorphic to
+the axiom `INTEGER-IMPLIES-RATIONAL` in [impl].
+-/
+def axiomIntegerImpliesRational : Term :=
   callImplies (callIntegerp varX) (callRationalp varX)
 
-def axiomDisjointness : Term := -- axiom 14
+----------------------------------------
+
+/--
+Pairwise disjointness of
+`ACL2-NUMBERP`,
+`CHARACTERP`,
+`CONSP`,
+`STRINGP`, and
+`SYMBOLP`.
+
+This is axiom 14 in [PDL:9.3].
+It has no corresponding axiom in [impl],
+where this disjointness is built into type sets.
+-/
+def axiomDisjointness : Term :=
   Term.and [callImplies (callAcl2Numberp varX)
                         (callNot (callCharacterp varX)),
             callImplies (callAcl2Numberp varX)
@@ -697,41 +718,123 @@ def axiomDisjointness : Term := -- axiom 14
             callImplies (callSymbolp varX)
                         (callNot (callStringp varX))]
 
-def axiomClosure : Term := -- axiom 15, closure
+----------------------------------------
+
+/--
+Closure of numbers under the arithmetic operations.
+
+This is axiom 15 in [PDL:9.4],
+and is isomorphic to the axiom `CLOSURE` in [impl].
+-/
+def axiomClosure : Term :=
   Term.and [callAcl2Numberp (.add [varX, varY]),
             callAcl2Numberp (.mul [varX, varY]),
             callAcl2Numberp (.neg varX),
             callAcl2Numberp (.inv varX)]
 
-def axiomAssociativityOfPlus : Term := -- axiom 16, associativity-of-+
+----------------------------------------
+
+/--
+Associativity of addition.
+
+This is axiom 16 in [PDL:9.4],
+and axiom `ASSOCIATIVITY-OF-+` in [impl].
+-/
+def axiomAssociativityOfPlus : Term :=
   callEqual (.add [.add [varX, varY], varZ]) (.add [varX, .add [varY, varZ]])
 
-def axiomCommutativityOfPlus : Term := -- axiom 17, commutativity-of-+
+----------------------------------------
+
+/--
+Commutativity of addition.
+
+This is axiom 17 in [PDL:9.4],
+and axiom `COMMUTATIVITY-OF-+` in [impl].
+-/
+def axiomCommutativityOfPlus : Term :=
   callEqual (.add [varX, varY]) (.add [varY, varX])
 
-def axiomUnicityOf0 : Term := -- axiom 19, unicity-of-0
+----------------------------------------
+
+/--
+Additive identity.
+
+This is axiom 19 in [PDL:9.4],
+and axiom `UNICITY-OF-0` in [impl].
+-/
+def axiomUnicityOf0 : Term :=
   callEqual (.add [constZero, varX]) (callFix varX)
 
-def axiomInverseOfPlus : Term := -- axiom 20, inverse-of-+
+----------------------------------------
+
+/--
+Additive inverse.
+
+This is axiom 20 in [PDL:9.4],
+and axiom `INVERSE-OF-+` in [impl].
+-/
+def axiomInverseOfPlus : Term :=
   callEqual (.add [varX, .neg varX]) constZero
 
-def axiomAssociativityOfTimes : Term := -- axiom 21, associativity-of-*
+----------------------------------------
+
+/--
+Associativity of multiplication.
+
+This is axiom 21 in [PDL:9.4],
+and axiom `ASSOCIATIVITY-OF-*` in [impl].
+-/
+def axiomAssociativityOfTimes : Term :=
   callEqual (.mul [.mul [varX, varY], varZ]) (.mul [varX, .mul [varY, varZ]])
 
-def axiomCommutativityOfTimes : Term := -- axiom 22, commutativity-of-*
+----------------------------------------
+
+/--
+Commutativity of multiplication.
+
+This is axiom 22 in [PDL:9.4],
+and axiom `COMMUTATIVITY-OF-*` in [impl].
+-/
+def axiomCommutativityOfTimes : Term :=
   callEqual (.mul [varX, varY]) (.mul [varY, varX])
 
-def axiomUnicityOf1 : Term := -- axiom 23, unicity-of-1
+----------------------------------------
+
+/--
+Multiplicative identity.
+
+This is axiom 23 in [PDL:9.4],
+and axiom `UNICITY-OF-1` in [impl].
+-/
+def axiomUnicityOf1 : Term :=
   callEqual (.mul [constOne, varX]) (callFix varX)
 
-def axiomInverseOfTimes : Term := -- axiom 24, inverse-of-*
+----------------------------------------
+
+/--
+Multiplicative inverse.
+
+This is axiom 24 in [PDL:9.4],
+and axiom `INVERSE-OF-*` in [impl].
+-/
+def axiomInverseOfTimes : Term :=
   callImplies (Term.and [callAcl2Numberp varX,
                          callNot (callEqual varX constZero)])
               (callEqual (.mul [varX, .inv varX]) constOne)
 
-def axiomDistributivity : Term := -- axiom 25, distributivity
+----------------------------------------
+
+/--
+Distributivity of multiplication over addition.
+
+This is axiom 25 in [PDL:9.4],
+and axiom `DISTRIBUTIVITY` in [impl].
+-/
+def axiomDistributivity : Term :=
   callEqual (.mul [varX, .add [varY, varZ]])
             (.add [.mul [varX, varY], .mul [varX, varZ]])
+
+----------------------------------------
 
 def axiomLessThanOnOthers : Term := -- axiom 26, <-on-others
   callEqual (callLessThan varX varY)
@@ -1185,6 +1288,11 @@ def axiomBadAtomLeqTotal : Term := -- bad-atom<=-total
               (Term.or [callBadAtomLeq varX varY,
                         callBadAtomLeq varY varX])
 
+----------------------------------------
+
+/--
+Set of all the axioms expressed as terms.
+-/
 def termAxioms : Finset Term :=
   {axiomBooleanValuedFunctions,
    axiomDisjointComplexRationalpAndRationalp,
