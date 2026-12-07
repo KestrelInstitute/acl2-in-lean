@@ -28,7 +28,7 @@ the abbreviations for quoted constants in [PDL:7],
 in the logic proper we do not define quoted constants explicitly;
 we will do so when we define the mapping
 from translated terms to the core logic syntax.
- -/
+-/
 
 --------------------------------------------------------------------------------
 
@@ -220,11 +220,11 @@ def callAcl2Numberp (t : Term) : Term :=
 def callAtom (t : Term) : Term :=
   .call (lispSym "ATOM") [t]
 
-/-- A call of `BAD-ATOM` [man:bad-atom] on a term. -/
+/-- A call of `BAD-ATOM` on a term. -/
 def callBadAtom (t : Term) : Term :=
   .call (acl2Sym "BAD-ATOM") [t]
 
-/-- A call of `BAD-ATOM<=` [man:bad-atom<=] on two terms. -/
+/-- A call of `BAD-ATOM<=` on two terms. -/
 def callBadAtomLeq (t1 t2 : Term) : Term :=
   .call (acl2Sym "BAD-ATOM<=") [t1, t2]
 
@@ -312,7 +312,7 @@ def callImagpart (t : Term) : Term :=
 def callImplies (t1 t2 : Term) : Term :=
   .call (acl2Sym "IMPLIES") [t1, t2]
 
-/-- A call of `INTEGER-ABS` [man:integer-abs] on a term. -/
+/-- A call of `INTEGER-ABS` on a term. -/
 def callIntegerAbs (t : Term) : Term :=
   .call (acl2Sym "INTEGER-ABS") [t]
 
@@ -347,7 +347,7 @@ def callMakeCharacterList (t : Term) : Term :=
 def callMemberEqual (t1 t2 : Term) : Term :=
   .call (acl2Sym "MEMBER-EQUAL") [t1, t2]
 
-/-- A call of `MEMBER-SYMBOL-NAME` [man:member-symbol-name] on two terms. -/
+/-- A call of `MEMBER-SYMBOL-NAME` on two terms. -/
 def callMemberSymbolName (t1 t2 : Term) : Term :=
   .call (acl2Sym "MEMBER-SYMBOL-NAME") [t1, t2]
 
