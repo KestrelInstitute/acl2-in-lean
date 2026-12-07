@@ -16,7 +16,7 @@ import ACL2LogicalSemantics.Logic
 
 This is work in progress towards
 a formalization of a logical semantics of the ACL2 language.
-We will start by defining the ACL2 logic,
+We start by defining the ACL2 logic,
 then work our way up eventually to the concrete syntax.
 
 This formalization is based on:

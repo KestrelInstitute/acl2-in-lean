@@ -4,13 +4,36 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+--------------------------------------------------------------------------------
+
 import Mathlib.Data.Finmap
 import ACL2LogicalSemantics.Logic.Syntax
 
+--------------------------------------------------------------------------------
+
+/-!
+# Substitutions in the Logic Syntax
+
+Substitutions replace variables with terms in terms and formulas [PDL:4].
+These are quite simple, because the logic syntax has no binders.
+-/
+
+--------------------------------------------------------------------------------
+
 namespace ACL2.Logic
 
+--------------------------------------------------------------------------------
+
+/--
+Substitutions [PDL:4].
+
+These are defined in [PDL:4] as
+finite sets of pairs with unique first components.
+So we use finite maps from symbols to terms.
+-/
 abbrev Subst := Finmap (fun _ : Symbol => Term)
 
+/-- Apply a substitution to a term [PDL:4]. -/
 def Term.subst (t : Term) (σ : Subst) : Term :=
   match t with
   | var v => match σ.lookup v with
@@ -19,6 +42,7 @@ def Term.subst (t : Term) (σ : Subst) : Term :=
   | const c => const c
   | call f args => call f (args.map (fun t => Term.subst t σ))
 
+/-- Apply a substitution to a formula [PDL:4]. -/
 def Formula.subst (φ : Formula) (σ : Subst) : Formula :=
   match φ with
   | eq lhs rhs => eq (Term.subst lhs σ) (Term.subst rhs σ)
