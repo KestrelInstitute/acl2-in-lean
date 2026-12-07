@@ -4,6 +4,8 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+--------------------------------------------------------------------------------
+
 /-!
 # Syntax of the ACL2 Logic
 
@@ -14,8 +16,8 @@ and the formulas in [PDL:5],
 with the following modifications:
 
 - We only consider the first four primitive formal constants in [PDL:T2],
-  because [impl] now has a `pkg-witness` function
-  that plays the role of those witness constants.
+  because [impl] now has a `pkg-witness` function [man:pkg-witness]
+  that plays the role of the other constants.
 
 - Those four constants are represented directly, without preceding `quote`s.
   The mapping from quoted constants to these logic terms
@@ -41,25 +43,49 @@ with the following modifications:
   and so the arity is always explicit.
 -/
 
+--------------------------------------------------------------------------------
+
 namespace ACL2.Logic
 
-/-!
-## Symbols
+--------------------------------------------------------------------------------
 
-Symbols are used for variables and functions.
--/
+/-! ## Symbols -/
 
 /--
-A symbol consists of a package name and a symbol name, in ACL2's terminology.
-Both are ACL2 strings, which are isomorphic to lists of bytes.
-Thus we use lists of 8-bit unsigned integers to represent the strings here.
-Note that Lean's strings are Unicode, so not quite isomorphic to lists of bytes.
+Symbols [PDL:3.4].
+
+A symbol consists of a package name and a name,
+in ACL2's terminology [man:symbols] [man:symbol-package-name] [man:symbol-name].
+Both names are ACL2 strings, which are isomorphic to lists of bytes
+[man:strings] [man:characters].
+Thus we use lists of 8-bit unsigned integers to represent
+the strings that form the package and symbol names.
+(Lean's strings are Unicode, so not quite isomorphic to lists of bytes.)
 -/
 structure Symbol where
   pack : List UInt8
   name : List UInt8
 deriving DecidableEq
 
+--------------------------------------------------------------------------------
+
+/-! ## Constants -/
+
+/--
+Constants [PDL:4].
+
+These are called 'primitive formal constants' in [PDL:4],
+but we use the shorter 'constants' in the context of the logic,
+or 'logical constants' to distinguish them
+from the quoted constant abbreviations.
+
+We only include the first four in [PDL:T2],
+because [impl] now has a `pkg-witness` function [man:pkg-witness]
+that plays the role of the other constants in [PDL:T2].
+
+We represent these constants directly, without the preceding quote,
+because it is unnecessary in this context.
+-/
 inductive Const where
   | zero
   | one
@@ -67,12 +93,25 @@ inductive Const where
   | string
 deriving DecidableEq
 
+--------------------------------------------------------------------------------
+
+/-! ## Terms -/
+
+/--
+Terms [PDL:4].
+
+These are called 'formal terms' in [PDL:4],
+but we use the shorter 'terms' in the context of the logic,
+or 'logical terms' to distinguish them from
+untranslated terms and translated terms [man:term].
+-/
 inductive Term where
   | var (name : Symbol)
   | const (const : Const)
   | call (func : Symbol) (args : List Term)
 
 mutual
+  /-- Decidable equality for terms. -/
   def Term.decEq (t u : Term) : Decidable (t = u) :=
     match t, u with
     | var x, var y => decidable_of_iff (x = y) (by simp)
@@ -87,6 +126,7 @@ mutual
     | call .., var _
     | call .., const _ =>
       isFalse (by simp)
+  /-- Decidable equality for lists of terms. -/
   def Term.decEqList (ts us : List Term) : Decidable (ts = us) :=
     match ts, us with
     | [], [] => isTrue rfl
@@ -99,6 +139,13 @@ end
 
 instance : DecidableEq Term := Term.decEq
 
+--------------------------------------------------------------------------------
+
+/-! ## Formulas -/
+
+/--
+Formulas [PDL:5].
+-/
 inductive Formula where
   | eq (lhs : Term) (rhs : Term)
   | not (arg : Formula)
