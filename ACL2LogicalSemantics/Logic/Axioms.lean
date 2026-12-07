@@ -53,6 +53,16 @@ namespace ACL2.Logic
 ## Axioms Expressed as Formulas
 -/
 
+----------------------------------------
+
+/--
+Equality axiom for equality.
+
+This is in [PDL:5]; it is not a numbered axiom.
+It is related to the equality axiom schema for functions
+(see `axiomSchemaEqualityForFunctions`):
+equality is the (only) built-in predicate of the logic.
+-/
 def axiomEqualityForEqual : Formula :=
   let x1y1 := .eq varX1 varY1
   let x2y2 := .eq varX2 varY2
@@ -60,54 +70,176 @@ def axiomEqualityForEqual : Formula :=
   let y1y2 := .eq varY1 varY2
   Formula.impList [x1y1, x2y2, x1x2] y1y2
 
+----------------------------------------
+
+/--
+Reflexivity.
+
+This is an axiom schema in [PDL:5],
+but since we have the instantiation rule of inference,
+we can just make it an axiom.
+-/
 def axiomReflexivity : Formula :=
   .eq varX varX
 
-def axiomTIsNotNil : Formula := -- axiom 1
+----------------------------------------
+
+/--
+Non-equality of `T` and `NIL`.
+
+This is axiom 1 in [PDL:9.1].
+-/
+def axiomTIsNotNil : Formula :=
   .neq symT constNil
 
-def axiomEqualDefT : Formula := -- axiom 2
+----------------------------------------
+
+/--
+Definition of `EQUAL` when it returns `T`.
+
+This is axiom 2 in [PDL:9.1].
+-/
+def axiomEqualDefT : Formula :=
   .imp (.eq varX varY) (.eq (callEqual varX varY) symT)
 
-def axiomEqualDefNil : Formula := -- axiom 3
+--------------------
+
+/--
+Definition of `EQUAL` when it returns `NIL`.
+
+This is axiom 3 in [PDL:9.1].
+-/
+def axiomEqualDefNil : Formula :=
   .imp (.neq varX varY) (.eq (callEqual varX varY) constNil)
 
-def axiomIfDefNil : Formula := -- axiom 4
+----------------------------------------
+
+/--
+Definition of `IF` when the test is `NIL`.
+
+This is axiom 4 in [PDL:9.1].
+-/
+def axiomIfDefNil : Formula :=
   .imp (.eq varX constNil) (.eq (callIf varX varY varZ) varZ)
 
-def axiomIfDefNotNil : Formula := -- axiom 5
+--------------------
+
+/--
+Definition of `IF` when the test is not `NIL`.
+
+This is axiom 5 in [PDL:9.1].
+-/
+def axiomIfDefNotNil : Formula :=
   .imp (.neq varX constNil) (.eq (callIf varX varY varZ) varY)
 
-def axiomNotDef : Formula := -- axiom 6
+----------------------------------------
+
+/--
+Definition of `NOT`.
+
+This is axiom 6 in [PDL:9.1],
+and is isomorphic to the definition of `NOT` in [impl].
+-/
+def axiomNotDef : Formula :=
   .eq (callNot varP) (callIf varP constNil symT)
 
-def axiomImpliesDef : Formula := -- axiom 7
+----------------------------------------
+
+/--
+Definition of `IMPLIES`.
+
+This is axiom 7 in [PDL:9.1],
+and is isomorphic to the definition of `IMPLIES` in [impl].
+-/
+def axiomImpliesDef : Formula :=
   .eq (callImplies varP varQ) (callIf varP (callIf varQ symT constNil) symT)
 
-def axiomIffDef : Formula := -- axiom 8
+----------------------------------------
+
+/--
+Definition of `IFF`.
+
+This is axiom 8 in [PDL:9.1],
+and is equivalent, but not isomorphic,
+to the definition of `IFF` in [impl]
+(which uses a nest of `IF`s).
+-/
+def axiomIffDef : Formula :=
   .eq (callIff varP varQ)
       (Term.and [callImplies varP varQ, callImplies varQ varP])
 
-def axiomBooleanpDef : Formula := -- axiom 9
+----------------------------------------
+
+/--
+Definition of `BOOLEANP`.
+
+This is axiom 9 in [PDL:9.2],
+and is essentially isomorphic to
+the definition of `BOOLEANP` in [impl]
+(except that the latter uses `EQ`).
+-/
+def axiomBooleanpDef : Formula :=
   .eq (callBooleanp varX)
       (callIf (callEqual varX symT) symT (callEqual varX constNil))
 
-def axiomAcl2NumberpDef : Formula := -- axiom 11
+----------------------------------------
+
+/--
+Definition of `ACL2-NUMBERP`.
+
+This is axiom 11 in [PDL:9.3].
+It has no corresponding definition in [impl],
+where `ACL2-NUMBERP` is a primitive [man:primitive].
+-/
+def axiomAcl2NumberpDef : Formula :=
   .eq (callAcl2Numberp varX)
       (Term.or [callComplexRationalp varX, callRationalp varX])
 
-def axiomFixDef : Formula := -- axiom 18
+----------------------------------------
+
+/--
+Definition of `FIX`.
+
+This is axiom 18 in [PDL:9.4],
+and is isomorphic to the definition of `FIX` in [impl].
+-/
+def axiomFixDef : Formula :=
   .eq (callFix varX)
       (callIf (callAcl2Numberp varX) varX constZero)
 
-def axiomCharacterListpDef : Formula := -- axiom 53
+----------------------------------------
+
+/--
+Definition of `CHARACTER-LISTP`.
+
+This is axiom 53 in [PDL:9.6],
+and is equivalent, but not isomorphic,
+to the definition of `CHARACTER-LISTP` in [impl]
+(which tests `(ATOM L)` instead of `(CONSP L)`,
+with the two branches swapped,
+and it uses `COND` instead of `IF`).
+-/
+def axiomCharacterListpDef : Formula :=
   .eq (callCharacterListp varL)
       (callIf (callConsp varL)
               (Term.and [callCharacterp (callCar varL),
                          callCharacterListp (callCdr varL)])
               (callEqual varL constNil))
 
-def axiomMemberSymbolNameDef : Formula := -- axiom 66
+----------------------------------------
+
+/--
+Definition of `MEMBER-SYMBOL-NAME`.
+
+This is essentially axiom 66 in [PDL:9.7]
+(except that the latter uses `COND` instead of `IF`),
+and is essentially isomorphic to
+the definition of `MEMBER-SYMBOL-NAME` in [impl]
+(except that the latter tests `(ENDP L)`
+instead of `(NOT (CONSP L))`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomMemberSymbolNameDef : Formula :=
   .eq (callMemberSymbolName varStr varL)
       (callIf (callNot (callConsp varL))
               constNil
@@ -115,11 +247,32 @@ def axiomMemberSymbolNameDef : Formula := -- axiom 66
                       varL
                       (callMemberSymbolName varStr (callCdr varL))))
 
-def axiomAtomDef : Formula := -- axiom 80.1
+----------------------------------------
+
+/--
+Definition of `ATOM`.
+
+This is axiom 80.1 in [PDL:9.8],
+and is isomorphic to the definition of `ATOM` in [impl].
+-/
+def axiomAtomDef : Formula :=
   .eq (callAtom varX)
       (callNot (callConsp varX))
 
-def axiomMakeCharacterListDef : Formula := -- axiom 80.2
+----------------------------------------
+
+/--
+Definition of `MAKE-CHARACTER-LIST`.
+
+This is essentially axiom 80.2 in [PDL:9.8]
+(except that the latter uses `COND` instead of `IF`),
+and is essentially isomorphic to
+the definition of `MAKE-CHARACTER-LIST` in [impl]
+(except that the latter uses the named constant `*NULL-CHAR*`,
+whose value is `(CODE-CHAR 0)`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomMakeCharacterListDef : Formula :=
   .eq (callMakeCharacterList varX)
       (callIf (callAtom varX)
               constNil
@@ -129,13 +282,31 @@ def axiomMakeCharacterListDef : Formula := -- axiom 80.2
                       (callCons (callCodeChar constZero)
                                 (callMakeCharacterList (callCdr varX)))))
 
+----------------------------------------
+
+/--
+Definition of `NATP`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `NATP` in [impl].
+-/
 def axiomNatpDef : Formula :=
   .eq (callNatp varX)
       (Term.and [callIntegerp varX, .leq constZero varX])
 
+----------------------------------------
+
+/--
+Definition of `POSP`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `POSP` in [impl].
+-/
 def axiomPospDef : Formula :=
   .eq (callPosp varX)
       (Term.and [callIntegerp varX, callLessThan constZero varX])
+
+----------------------------------------
 
 def axiomOFinpDef : Formula :=
   .eq (callOFinp varX)
