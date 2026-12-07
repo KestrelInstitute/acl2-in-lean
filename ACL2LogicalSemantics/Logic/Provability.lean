@@ -4,10 +4,16 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+--------------------------------------------------------------------------------
+
 import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.Axioms
 
+--------------------------------------------------------------------------------
+
 namespace ACL2.Logic
+
+--------------------------------------------------------------------------------
 
 def axiomSchemaEqualityForFunctions (f : Symbol) (n : Nat) : Formula :=
   let eqXiYi (i : Nat) : Formula := .eq (varNameNum "X" i) (varNameNum "Y" i)
@@ -15,6 +21,8 @@ def axiomSchemaEqualityForFunctions (f : Symbol) (n : Nat) : Formula :=
   let X1_Xn := (1...=n).toList.map (varNameNum "X" ·)
   let Y1_Yn := (1...=n).toList.map (varNameNum "Y" ·)
   Formula.impList eqsX1Y1_XnYn (.eq (.call f X1_Xn) (.call f Y1_Yn))
+
+--------------------------------------------------------------------------------
 
 def inductionBase (p : Term) (qs : List Term) : Formula :=
   .neq (callImplies (Term.and (qs.map callNot)) p) constNil
@@ -40,6 +48,8 @@ def inductionMeasuress (m : Term) (qs : List Term) (σss : List (List Subst))
                        (_lenProof : qs.length = σss.length := by simp)
                        : List Formula :=
   List.flatten (List.zipWith (inductionMeasures m) qs σss)
+
+--------------------------------------------------------------------------------
 
 inductive Provable (Φ : Finset Formula) : Formula → Prop where
   | assumption (φ : Formula) :
