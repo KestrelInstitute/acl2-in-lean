@@ -308,23 +308,69 @@ def axiomPospDef : Formula :=
 
 ----------------------------------------
 
+/--
+Definition of `O-FINP`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `O-FINP` in [impl].
+-/
 def axiomOFinpDef : Formula :=
   .eq (callOFinp varX)
       (callAtom varX)
 
+----------------------------------------
+
+/--
+Definition of `O-FIRST-EXPT`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `O-FIRST-EXPT` in [impl].
+-/
 def axiomOFirstExptDef : Formula :=
   .eq (callOFirstExpt varX)
       (callIf (callOFinp varX) constZero (.caar varX))
 
+----------------------------------------
+
+/--
+Definition of `O-FIRST-COEFF`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `O-FIRST-COEFF` in [impl].
+-/
 def axiomOFirstCoeffDef : Formula :=
   .eq (callOFirstCoeff varX)
       (callIf (callOFinp varX) varX (.cdar varX))
 
+----------------------------------------
+
+/--
+Definition of `O-RST`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `O-RST` in [impl].
+-/
 def axiomORstDef : Formula :=
   .eq (callORst varX)
       (callCdr varX)
 
-def axiomOLessThanDef : Formula := -- axiom 89 (e0-ord-<)
+----------------------------------------
+
+/--
+Definition of `O<`.
+
+This corresponds to axiom 89 in [PDL:10],
+which defines `E0-ORD-<`:
+[impl] now has `O<`;
+it has evolved since [PDL] was written.
+This axiom is essentially isomorphic to
+the definition of `O<` in [impl]
+(except that the latter uses `=` instead of `EQUAL`
+on the first coefficients,
+it uses `(O-INFP Y)` instead of `(NOT (O-FINP Y))`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomOLessThanDef : Formula :=
   .eq (callOLessThan varX varY)
       (callIf (callOFinp varX)
               (Term.or [callNot (callOFinp varY),
@@ -343,7 +389,20 @@ def axiomOLessThanDef : Formula := -- axiom 89 (e0-ord-<)
                                       (callOLessThan (callORst varX)
                                                      (callORst varY))))))
 
-def axiomOPDef : Formula := -- axiom 90 (e0-ordinalp)
+----------------------------------------
+
+/--
+Definition of `O-P`.
+
+This corresponds to axiom 90 in [PDL:10],
+which defines `E0-ORDINALP`:
+[impl] now has `O-P`;
+it has evolved since [PDL] was written.
+This axiom is essentially isomorphic to
+the definition of `O-P` in [impl]
+(except that the latter uses `EQL`).
+-/
+def axiomOPDef : Formula :=
   .eq (callOP varX)
       (callIf (callOFinp varX)
               (callNatp varX)
@@ -355,19 +414,43 @@ def axiomOPDef : Formula := -- axiom 90 (e0-ordinalp)
                          callOLessThan (callOFirstExpt (callORst varX))
                                        (callOFirstExpt varX)]))
 
-def axiomLenDef : Formula := -- axiom 91
+----------------------------------------
+
+/--
+Definition of `LEN`.
+
+This is axiom 91 in [PDL:10.1],
+and is isomorphic to the definition of `LEN` in [impl].
+-/
+def axiomLenDef : Formula :=
   .eq (callLen varX)
       (callIf (callConsp varX)
               (.add [constOne, callLen (callCdr varX)])
               constZero)
 
-def axiomLengthDef : Formula := -- axiom 92
+----------------------------------------
+
+/--
+Definition of `LENGTH`.
+
+This is axiom 92 in [PDL:10.1],
+and is isomorphic to the definition of `LENGTH` in [impl].
+-/
+def axiomLengthDef : Formula :=
   .eq (callLength varX)
       (callIf (callStringp varX)
               (callLen (callCoerce varX symList))
               (callLen varX))
 
-def axiomIntegerAbsDef : Formula := -- axiom 93
+----------------------------------------
+
+/--
+Definition of `INTEGER-ABS`.
+
+This is axiom 93 in [PDL:10.1],
+and is isomorphic to the definition of `INTEGER-ABS` in [impl].
+-/
+def axiomIntegerAbsDef : Formula :=
   .eq (callIntegerAbs varX)
       (callIf (callIntegerp varX)
               (callIf (callLessThan varX constZero)
@@ -375,7 +458,19 @@ def axiomIntegerAbsDef : Formula := -- axiom 93
                       varX)
               constZero)
 
-def axiomAcl2CountDef : Formula := -- axiom 94
+----------------------------------------
+
+/--
+Definition of `ACL2-COUNT`.
+
+This is axiom 94 in [PDL:10.1],
+and is essentially isomorphic to
+the definition of `ACL2-COUNT` in [impl]
+(except that the latter uses
+the macro `COMPLEX/COMPLEX-RATIONALP`,
+which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
+-/
+def axiomAcl2CountDef : Formula :=
   .eq (callAcl2Count varX)
       (callIf (callConsp varX)
               (.add [constOne,
@@ -387,7 +482,6 @@ def axiomAcl2CountDef : Formula := -- axiom 94
                               (.add [callIntegerAbs (callNumerator varX),
                                      callDenominator varX]))
                       (callIf (callComplexRationalp varX)
-                               -- complex/complex-rationalp
                               (.add [constOne,
                                      callAcl2Count (callRealpart varX),
                                      callAcl2Count (callImagpart varX)])
@@ -395,14 +489,37 @@ def axiomAcl2CountDef : Formula := -- axiom 94
                                       (callLength varX)
                                       constZero))))
 
-def axiomSymbolListpDef : Formula := -- symbol-listp
+----------------------------------------
+
+/--
+Definition of `SYMBOL-LISTP`.
+
+This is not in [PDL];
+it is essentially isomorphic to
+the definition of `SYMBOL-LISTP` in [impl]
+(except that the latter uses `EQ`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomSymbolListpDef : Formula :=
   .eq (callSymbolListp varLst)
       (callIf (callAtom varLst)
               (callEqual varLst constNil)
               (Term.and [callSymbolp (callCar varLst),
                          callSymbolListp (callCdr varLst)]))
 
-def axiomMemberEqualDef : Formula := -- member-equal
+----------------------------------------
+
+/--
+Definition of `MEMBER-EQUAL`.
+
+This is not in [PDL];
+it is essentially isomorphic to
+the definition of `MEMBER-EQUAL` in [impl]
+(except that the latter tests `(ENDP LST)`
+instead of `(ATOM LST)`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomMemberEqualDef : Formula :=
   .eq (callMemberEqual varX varLst)
       (callIf (callAtom varLst)
               constNil
@@ -410,7 +527,19 @@ def axiomMemberEqualDef : Formula := -- member-equal
                       varLst
                       (callMemberEqual varX (callCdr varLst))))
 
-def axiomNoDuplicatespEqualDef : Formula := -- no-duplicatesp-equal
+----------------------------------------
+
+/--
+Definition of `NO-DUPLICATESP-EQUAL`.
+
+This is not in [PDL];
+it is essentially isomorphic to
+the definition of `NO-DUPLICATESP-EQUAL` in [impl]
+(except that the latter tests `(ENDP L)`
+instead of `(ATOM L)`,
+and it uses `COND` instead of `IF`).
+-/
+def axiomNoDuplicatespEqualDef : Formula :=
   .eq (callNoDuplicatespEqual varL)
       (callIf (callAtom varL)
               symT
@@ -419,7 +548,15 @@ def axiomNoDuplicatespEqualDef : Formula := -- no-duplicatesp-equal
                       constNil
                       (callNoDuplicatespEqual (callCdr varL))))
 
-def axiomBadAtomDef : Formula := -- bad-atom
+----------------------------------------
+
+/--
+Definition of `BAD-ATOM`.
+
+This is not in [PDL];
+it is isomorphic to the definition of `BAD-ATOM` in [impl].
+-/
+def axiomBadAtomDef : Formula :=
   .eq (callBadAtom varX)
       (callNot (Term.or [callConsp varX,
                          callAcl2Numberp varX,
@@ -427,6 +564,11 @@ def axiomBadAtomDef : Formula := -- bad-atom
                          callCharacterp varX,
                          callStringp varX]))
 
+----------------------------------------
+
+/--
+Set of all the axioms expressed as formulas.
+-/
 def formulaAxioms : Finset Formula :=
   {axiomEqualityForEqual,
    axiomReflexivity,
