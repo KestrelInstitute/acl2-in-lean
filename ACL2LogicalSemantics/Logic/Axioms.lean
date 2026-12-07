@@ -49,6 +49,10 @@ namespace ACL2.Logic
 
 --------------------------------------------------------------------------------
 
+/-!
+## Axioms Expressed as Formulas
+-/
+
 def axiomEqualityForEqual : Formula :=
   let x1y1 := .eq varX1 varY1
   let x2y2 := .eq varX2 varY2
@@ -288,6 +292,10 @@ def formulaAxioms : Finset Formula :=
    axiomBadAtomDef}
 
 --------------------------------------------------------------------------------
+
+/-!
+## Axioms Expressed as Terms
+-/
 
 def axiomBooleanValuedFunctions : Term := -- axiom 10
   Term.and [callBooleanp (callComplexRationalp varX),
