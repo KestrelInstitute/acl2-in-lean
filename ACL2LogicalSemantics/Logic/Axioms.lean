@@ -610,7 +610,21 @@ def formulaAxioms : Finset Formula :=
 ## Axioms Expressed as Terms
 -/
 
-def axiomBooleanValuedFunctions : Term := -- axiom 10
+----------------------------------------
+
+/--
+Boolean-valuedness of some functions.
+
+This is axiom 10 in [PDL:9.2],
+while [impl] only has `BOOLEANP-CHARACTERP`,
+which corresponds to one conjunct.
+
+The conjunct for `EQUAL` may be redundant,
+given `axiomEqualDefT` and `axiomEqualDefNil`.
+We may also need to add conjuncts for more functions
+that do not have defining axioms.
+-/
+def axiomBooleanValuedFunctions : Term :=
   Term.and [callBooleanp (callComplexRationalp varX),
             callBooleanp (callRationalp varX),
             callBooleanp (callIntegerp varX),
@@ -618,14 +632,25 @@ def axiomBooleanValuedFunctions : Term := -- axiom 10
             callBooleanp (callConsp varX),
             callBooleanp (callSymbolp varX),
             callBooleanp (callStringp varX),
-            callBooleanp (callCharacterp varX), -- booleanp-characterp
+            callBooleanp (callCharacterp varX),
             callBooleanp (callLessThan varX varY)]
 
-def axiomDisjointComplexRationalpAndRationalp : Term := -- axiom 12
+----------------------------------------
+
+/--
+Disjointness of `COMPLEX-RATIONALP` and `RATIONALP`.
+
+This is axiom 12 in [PDL:9.3].
+It has no corresponding axiom in [impl],
+where this disjointness is built into type sets.
+-/
+def axiomDisjointComplexRationalpAndRationalp : Term :=
   Term.and [callImplies (callComplexRationalp varX)
                         (callNot (callRationalp varX)),
             callImplies (callRationalp varX)
                         (callNot (callComplexRationalp varX))]
+
+----------------------------------------
 
 def axiomIntegerImpliesRational : Term := -- axiom 13, integer-implies-rational
   callImplies (callIntegerp varX) (callRationalp varX)
