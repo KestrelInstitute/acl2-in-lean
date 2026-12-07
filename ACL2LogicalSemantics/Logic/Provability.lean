@@ -138,6 +138,36 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 ## Definition of Provability
 -/
 
+/--
+Provability of a formula `φ` from a set of formulas `Φ`.
+
+We formalize the sequent `Φ ⊢ φ` (see the documentation of this module)
+as `Provable Φ φ`.
+
+The `assumption` inference rule is implied by [PDL:2].
+It captures the nature of the sequent.
+
+The `propositional` inference rule captures
+the propositional axiom schema in [PDL:5].
+
+The
+`expansion`,
+`contraction`,
+`associativity`,
+`cut`, and
+`instantiation`
+inference rules capture the homonymous rules of inference in [PDL:5].
+
+The `equalityFunc` inference rule captures
+the equality axiom schema for functions in [PDL:5].
+
+The `axiomFormula` and `axiomTerm` inference rules
+say that the built-in axioms are always provable.
+See the documentation of this module for a discussion on this.
+
+The `induction` inference rule
+captures the homonymous rule of inference in [PDL:11].
+-/
 inductive Provable (Φ : Finset Formula) : Formula → Prop where
   | assumption (φ : Formula) :
     φ ∈ Φ →
