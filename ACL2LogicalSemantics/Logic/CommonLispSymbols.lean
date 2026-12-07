@@ -4,16 +4,33 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+--------------------------------------------------------------------------------
+
 import Mathlib.Data.String.Defs
 import ACL2LogicalSemantics.Logic.Syntax
 
+--------------------------------------------------------------------------------
+
+/-!
+# Common Lisp Symbols
+
+These are the symbols in the `COMMON-LISP` package
+that are imported into the `ACL2` package.
+This information is needed to express axioms about packages.
+-/
+
+--------------------------------------------------------------------------------
+
 namespace ACL2.Logic
 
-/-
-Names of the symbols in ACL2's `*common-lisp-symbols-from-main-lisp-package*`:
-the external symbols of the `COMMON-LISP` package,
-except `ABS`, `CODE-CHAR`, `COERCE`, `EXPT`, `SIGNUM`;
-in the order of that list (read row by row across its columns).
+--------------------------------------------------------------------------------
+
+/--
+List of the names of the symbols
+in ACL2's constant `*common-lisp-symbols-from-main-lisp-package*`,
+as ASCII strings.
+
+This must be kept in sync with [impl].
 -/
 def commonLispSymbolNames : List String :=
   ["&ALLOW-OTHER-KEYS",
@@ -992,9 +1009,11 @@ def commonLispSymbolNames : List String :=
 
 #guard commonLispSymbolNames.all (·.all Char.isAscii)
 
-/-
-The list of symbols in `*common-lisp-symbols-from-main-lisp-package*`.
-Not built with `lispSym`,
+/--
+List of symbols in ACL2's constant
+`*common-lisp-symbols-from-main-lisp-package*`.
+
+This list is not built with `lispSym`,
 whose proofs that names are ASCII are too slow for this many names;
 the `#guard` above checks that instead.
 -/
