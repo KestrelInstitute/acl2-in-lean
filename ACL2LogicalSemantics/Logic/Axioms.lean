@@ -4,11 +4,50 @@ License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
 Author: Alessandro Coglio (www.alessandrocoglio.info)
 -/
 
+--------------------------------------------------------------------------------
+
 import Mathlib.Data.Finset.Basic
 import ACL2LogicalSemantics.Logic.Abbreviations
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
+--------------------------------------------------------------------------------
+
+/-!
+# Axioms of the ACL2 Logic
+
+Axioms are formulas,
+but many axioms of the ACL2 logic have the form
+`t ≠ NIL`, where `t` is a term [PDL:9.1].
+Thus, we define two collections of axioms:
+one consisting of formulas, and one consisting of terms;
+the latter are meant to abbreviate the formula mentioned above.
+
+The axioms that we formalize here are taken from [PDL] and [impl].
+The two are largely, but not completely, aligned:
+each one has some axioms that the other one does not have,
+and some axioms in both are formulated differently.
+There are a few reasons for this:
+
+- Axioms expressed as formulas (i.e. not as terms) in [PDL]
+  are not expressible directly in [impl].
+
+- [impl] has evolved since [PDL] was written.
+
+- [PDL] and [impl] have different purposes:
+  the former is a specification, while the latter is an implementation.
+
+Since our purpose here is to provide a specification,
+we follow primarily [PDL],
+with the necessary extensions and adaptations based on [impl].
+The current formulation is still work in progress:
+we expect that some revisions and updates to the axioms may be needed or useful.
+-/
+
+--------------------------------------------------------------------------------
+
 namespace ACL2.Logic
+
+--------------------------------------------------------------------------------
 
 def axiomEqualityForEqual : Formula :=
   let x1y1 := .eq varX1 varY1
@@ -247,6 +286,8 @@ def formulaAxioms : Finset Formula :=
    axiomMemberEqualDef,
    axiomNoDuplicatespEqualDef,
    axiomBadAtomDef}
+
+--------------------------------------------------------------------------------
 
 def axiomBooleanValuedFunctions : Term := -- axiom 10
   Term.and [callBooleanp (callComplexRationalp varX),
