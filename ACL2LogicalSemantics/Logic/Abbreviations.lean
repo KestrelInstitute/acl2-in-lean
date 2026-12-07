@@ -16,7 +16,7 @@ import ACL2LogicalSemantics.Logic.Substitutions
 
 We capture
 the abbreviations for terms in [PDL:6] and [PDL:7],
-the abbreviations for formulas in [PDL:5] and [PDL:9.1], and
+the abbreviations for formulas in [PDL:5], and
 some additional abbreviations for conciseness and readability,
 via functions at the meta level that expand to values of the logic syntax.
 [PDL] defines term abbreviations as a binary relation between terms,
@@ -83,19 +83,19 @@ def acl2Sym
 ### Abbreviations for Constants
 -/
 
-/-- Abbreviation for the constant term 0. -/
+/-- The constant 0. -/
 abbrev constZero : Term :=
   .const .zero
 
-/-- Abbreviation for the constant term 1. -/
+/-- The constant 1. -/
 abbrev constOne : Term :=
   .const .one
 
-/-- Abbreviation for the constant term `NIL`. -/
+/-- The constant `NIL`. -/
 abbrev constNil : Term :=
   .const .nil
 
-/-- Abbreviation for the constant term `STRING`. -/
+/-- The constant `STRING`. -/
 abbrev constString : Term :=
   .const .string
 
@@ -111,7 +111,7 @@ keeping the function names shorter.
 -/
 
 /--
-Build a variable in the `ACL2` package with the given ASCII name.
+The variable in the `ACL2` package with the given ASCII name.
 -/
 def varName
   (name : String) (namePrf : name.all Char.isAscii := by simp [Char.isAscii])
@@ -119,7 +119,7 @@ def varName
   .var (acl2Sym name namePrf)
 
 /--
-Build a variable in the `ACL2` package with
+The variable in the `ACL2` package with
 the given ASCII name followed by the given number.
 -/
 def varNameNum
@@ -442,11 +442,26 @@ A call of `UNARY- /` [man:unary- /] on a term.
 def callUnarySlash (t : Term) : Term :=
   .call (acl2Sym "UNARY-/") [t]
 
+----------------------------------------
+
+/-!
+### Abbreviations for Macros (Part 1)
+
+Although the logic syntax does not include macros explicitly,
+these abbreviations correspond to the ones for macros in [PDL:6].
+
+They are split into two parts because there are mutual dependencies
+between abbreviations for macros and abbreviations for quoted constants,
+and thus these two groups cannot be sequenced one after the other.
+-/
+
+/-- A call of the `LIST` macro on a list of terms. -/
 def Term.list (ts : List Term) : Term :=
   match ts with
   | [] => constNil
   | t :: ts => callCons t (Term.list ts)
 
+/-- A call of the `+` macro on a list of terms. -/
 def Term.add (ts : List Term) : Term :=
   match ts with
   | [] => constZero
@@ -454,6 +469,7 @@ def Term.add (ts : List Term) : Term :=
   | t :: t' :: [] => callBinaryPlus t t'
   | t :: ts => callBinaryPlus t (Term.add ts)
 
+/-- A call of the `*` macro on a list of terms. -/
 def Term.mul (ts : List Term) : Term :=
   match ts with
   | [] => constOne
@@ -461,95 +477,144 @@ def Term.mul (ts : List Term) : Term :=
   | t :: t' :: [] => callBinaryTimes t t'
   | t :: ts => callBinaryTimes t (Term.mul ts)
 
+/-- A call of the `-` macro on a term. -/
 def Term.neg (t : Term) : Term :=
   callUnaryMinus t
 
+/-- A call of the `-` macro on two terms. -/
 def Term.sub (t t' : Term) : Term :=
   callBinaryPlus t (neg t')
 
+/-- A call of the `/` macro on a term. -/
 def Term.inv (t : Term) : Term :=
   callUnarySlash t
 
+/-- A call of the `/` macro on two terms. -/
 def Term.div (t t' : Term) : Term :=
   callBinaryTimes t (inv t')
 
+----------------------------------------
+
+/-!
+### Abbreviations for Quoted Constants
+
+Although the logic syntax does not include quoted constants explicitly,
+these abbreviations correspond to the ones for quoted constants in [PDL:7].
+-/
+
+/-- A quoted natural number. -/
 def Term.nat (n : Nat) : Term :=
   match n with
   | 0 => constZero
   | 1 => constOne
   | n' + 1 => add [constOne, nat n']
 
+/-- A quoted integer. -/
 def Term.int (i : Int) : Term :=
   if i ≥ 0
   then nat i.toNat
   else neg (nat (-i).toNat)
 
+/-- A quoted rational number. -/
 def Term.rat (r : Rat) : Term :=
   if r.den = 1
   then int r.num
   else div (int r.num) (nat r.den)
 
+/-- A quoted complex number. -/
 def Term.complex (re im : Rat) : Term :=
   if im = 0
   then rat re
   else callComplex (rat re) (rat im)
 
+/-- A quoted character given by its code. -/
 def Term.char (code : UInt8) : Term :=
   callCodeChar (nat code.toNat)
 
+/-- A quoted ASCII character. -/
 def Term.charAscii (char : Char)
                    (_prf : char.isAscii := by simp [Char.isAscii])
                    : Term :=
   callCodeChar (nat char.toUInt8.toNat)
 
+/-- A quoted string given by a list of character codes. -/
 def Term.string (codes : List UInt8) : Term :=
   callCoerce (list (codes.map char)) constString
 
+/-- A quoted ASCII string. -/
 def Term.stringAscii (str : String)
                      (_prf : str.all Char.isAscii := by simp [Char.isAscii])
                      : Term :=
   string (str.toList.map Char.toUInt8)
 
+/-- A quoted symbol. -/
 def Term.symbol (sym : Symbol) : Term :=
   callInternInPackageOfSymbol (string sym.name)
                               (callPkgWitness (string sym.pack))
 
+/-- The symbol `T`. -/
 def symT : Term :=
   .symbol (lispSym "T")
 
+/-- The symbol `NIL`. -/
 def symNil : Term :=
   .symbol (lispSym "NIL")
 
+/-- The symbol `STRING`. -/
 def symString : Term :=
   .symbol (lispSym "STRING")
 
+/-- The symbol `LIST`. -/
 def symList : Term :=
   .symbol (lispSym "LIST")
 
+----------------------------------------
+
+/-!
+### Abbreviations for Macros (Part 2)
+
+See the overview documentation for Part 1.
+-/
+
+/-- A call of the `AND` macro on a list of terms. -/
 def Term.and (ts : List Term) : Term :=
   match ts with
   | [] => symT
   | t :: [] => t
   | t :: ts => callIf t (Term.and ts) constNil
 
+/-- A call of the `OR` macro on a list of terms. -/
 def Term.or (ts : List Term) : Term :=
   match ts with
   | [] => constNil
   | t :: [] => t
   | t :: ts => callIf t t (Term.or ts)
 
+/-- A call of the `<=` macro on two terms. -/
 def Term.leq (t t' : Term) : Term :=
   callNot (callLessThan t' t)
 
+/-- A call of the `>=` macro on two terms. -/
 def Term.geq (t t' : Term) : Term :=
   callNot (callLessThan t t')
 
+/-- A call of the `CAAR` macro on a term. -/
 def Term.caar (t : Term) : Term :=
   callCar (callCar t)
 
+/-- A call of the `CDAR` macro on a term. -/
 def Term.cdar (t : Term) : Term :=
   callCdr (callCar t)
 
+/--
+A call of `LET` on a list of bindings and a body term.
+
+Each binding consists of a variable symbol and a term.
+
+`LET` [man:let] is not actually a macro, but just a construct;
+however, it is under the abbreviations for macros in [PDL:6],
+and so we include it under the abbreviations for macros.
+-/
 def Term.let (binds : List (Symbol × Term)) (body : Term) : Term :=
   body.subst (binds.map Prod.toSigma).toFinmap
 
@@ -557,19 +622,27 @@ def Term.let (binds : List (Symbol × Term)) (body : Term) : Term :=
 
 /-!
 ## Abbreviations for Formulas
+
+These are in [PDL:5],
+except for `Formula.impList`, which is just a generalization of `Formula.imp`.
 -/
 
+/-- Non-equality of two terms. -/
 def Formula.neq (lhs : Term) (rhs : Term) : Formula :=
   not (eq lhs rhs)
 
+/-- Conjunction of two formulas. -/
 def Formula.and (φ1 : Formula) (φ2 : Formula) : Formula :=
   not (or (not φ1) (not φ2))
 
+/-- Implication between two formulas. -/
 def Formula.imp (φ1 : Formula) (φ2 : Formula) : Formula :=
   or (not φ1) φ2
 
+/-- Implication from a list of formulas to a formula. -/
 def Formula.impList (φs : List Formula) (φ : Formula) : Formula :=
   φs.foldr Formula.imp φ
 
+/-- Equivalence between two formulas. -/
 def Formula.iff (φ1 : Formula) (φ2 : Formula) : Formula :=
   and (imp φ1 φ2) (imp φ2 φ1)
