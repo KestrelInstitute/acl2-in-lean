@@ -24,6 +24,10 @@ namespace ACL2.Logic
 
 --------------------------------------------------------------------------------
 
+/-!
+## Substitutions
+-/
+
 /--
 Substitutions [PDL:4].
 
@@ -32,6 +36,12 @@ finite sets of pairs with unique first components.
 So we use finite maps from symbols to terms.
 -/
 abbrev Subst := Finmap (fun _ : Symbol => Term)
+
+--------------------------------------------------------------------------------
+
+/-!
+## Application of Substitutions
+-/
 
 /-- Apply a substitution to a term [PDL:4]. -/
 def Term.subst (t : Term) (σ : Subst) : Term :=
