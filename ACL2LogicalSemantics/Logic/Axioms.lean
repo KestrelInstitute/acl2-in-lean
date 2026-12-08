@@ -656,8 +656,7 @@ def axiomDisjointComplexRationalpAndRationalp : Term :=
 Inclusion of `INTEGERP` in `RATIONALP`.
 
 This is axiom 13 in [PDL:9.3],
-and is isomorphic to
-the axiom `INTEGER-IMPLIES-RATIONAL` in [impl].
+and axiom `INTEGER-IMPLIES-RATIONAL` in [impl].
 -/
 def axiomIntegerImpliesRational : Term :=
   callImplies (callIntegerp varX) (callRationalp varX)
@@ -724,7 +723,7 @@ def axiomDisjointness : Term :=
 Closure of numbers under the arithmetic operations.
 
 This is axiom 15 in [PDL:9.4],
-and is isomorphic to the axiom `CLOSURE` in [impl].
+and axiom `CLOSURE` in [impl].
 -/
 def axiomClosure : Term :=
   Term.and [callAcl2Numberp (.add [varX, varY]),
