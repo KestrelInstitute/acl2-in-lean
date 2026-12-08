@@ -1206,24 +1206,66 @@ def axiomCharCodeCodeCharIsIdentity : Term :=
 
 ----------------------------------------
 
-def axiomCoerceInverse1 : Term := -- axiom 54, coerce-inverse-1
+/--
+Conversion of character lists to strings and back.
+
+This is axiom 54 in [PDL:9.6],
+and axiom `COERCE-INVERSE-1` in [impl].
+-/
+def axiomCoerceInverse1 : Term :=
   callImplies (callCharacterListp varX)
               (callEqual (callCoerce (callCoerce varX constString) symList)
                          varX)
 
-def axiomCoerceInverse2 : Term := -- axiom 55, coerce-inverse-2
+----------------------------------------
+
+/--
+Conversion of strings to character lists and back.
+
+This is axiom 55 in [PDL:9.6],
+and axiom `COERCE-INVERSE-2` in [impl].
+-/
+def axiomCoerceInverse2 : Term :=
   callImplies (callStringp varX)
               (callEqual (callCoerce (callCoerce varX symList) constString)
                          varX)
 
-def axiomStringpCoerce : Term := -- axiom 56
+----------------------------------------
+
+/--
+Type of `COERCE` to strings.
+
+This is axiom 56 in [PDL:9.6].
+It has no corresponding axiom in [impl],
+where this fact is built into type sets.
+-/
+def axiomStringpCoerce : Term :=
   callStringp (callCoerce varX constString)
 
-def axiomCharacterListpCoerce : Term := -- axiom 57, character-listp-coerce
+----------------------------------------
+
+/--
+Type of `COERCE` to lists.
+
+This is axiom 57 in [PDL:9.6],
+and essentially axiom `CHARACTER-LISTP-COERCE` in [impl]
+(except that the latter uses the variable `STR` instead of `X`).
+-/
+def axiomCharacterListpCoerce : Term :=
   callCharacterListp (callCoerce varX symList)
 
+----------------------------------------
+
+/--
+Package names of the package witnesses.
+
+This corresponds to the even-numbered conjuncts of axiom 58 in [PDL:9.7],
+which are about the witness constants of the built-in packages:
+[impl] now has `PKG-WITNESS`;
+it has evolved since [PDL] was written.
+This is axiom `SYMBOL-PACKAGE-NAME-PKG-WITNESS-NAME` in [impl].
+-/
 def axiomSymbolPackageNamePkgWitnessName : Term :=
-  -- axiom 58 (even-numbered conjuncts), symbol-package-name-pkg-witness-name
   callEqual (callSymbolPackageName (callPkgWitness varPkgName))
             (callIf (Term.and [callStringp varPkgName,
                                callNot (callEqual varPkgName
@@ -1231,28 +1273,90 @@ def axiomSymbolPackageNamePkgWitnessName : Term :=
                     varPkgName
                     (.stringAscii "ACL2"))
 
+----------------------------------------
+
+/--
+Names of the package witnesses.
+
+This corresponds to the odd-numbered conjuncts of axiom 58 in [PDL:9.7],
+which are about the witness constants of the built-in packages:
+[impl] now has `PKG-WITNESS`;
+it has evolved since [PDL] was written.
+This is essentially axiom `SYMBOL-NAME-PKG-WITNESS` in [impl]
+(except that the latter uses
+the named constant `*PKG-WITNESS-NAME*`).
+-/
 def axiomSymbolNamePkgWitness : Term :=
-  -- axiom 58 (odd-numbered conjuncts), symbol-name-pkg-witness
   callEqual (callSymbolName (callPkgWitness varPkgName))
             (.stringAscii "ACL2-PKG-WITNESS")
 
-def axiomNilSymbol : Term := -- axiom 59, related to nil-is-not-circular
+----------------------------------------
+
+/--
+Link between the `NIL` logical constant
+and the `NIL` quoted constant abbreviation.
+
+This corresponds to the first conjunct of axiom 59 in [PDL:9.7],
+which uses the witness constant of the `LISP` package:
+[impl] now has `PKG-WITNESS` and the `COMMON-LISP` package;
+it has evolved since [PDL] was written.
+This axiom is related to axiom `NIL-IS-NOT-CIRCULAR` in [impl],
+which uses the symbol `STRING` instead of the package witness.
+-/
+def axiomNilSymbol : Term :=
   callEqual constNil symNil
 
-def axiomStringSymbol : Term := -- axiom 59, related to string-is-not-circular
+----------------------------------------
+
+/--
+Link between the `STRING` logical constant
+and the `STRING` quoted constant abbreviation.
+
+This corresponds to the second conjunct of axiom 59 in [PDL:9.7],
+which uses the witness constant of the `LISP` package:
+[impl] now has `PKG-WITNESS` and the `COMMON-LISP` package;
+it has evolved since [PDL] was written.
+This axiom is related to axiom `STRING-IS-NOT-CIRCULAR` in [impl],
+which uses `(INTERN-IN-PACKAGE-OF-SYMBOL 0 0)`
+instead of the package witness.
+-/
+def axiomStringSymbol : Term :=
   callEqual constString symString
 
-def axiomStringpSymbolNameAndPackageName : Term := -- axiom 60
+----------------------------------------
+
+/--
+Type of `SYMBOL-NAME` and `SYMBOL-PACKAGE-NAME`.
+
+This is axiom 60 in [PDL:9.7],
+while [impl] only has `STRINGP-SYMBOL-PACKAGE-NAME`,
+which corresponds to the second conjunct;
+the first conjunct is built into type sets.
+-/
+def axiomStringpSymbolNameAndPackageName : Term :=
   Term.and [callStringp (callSymbolName varX),
-            -- stringp-symbol-package-name:
             callStringp (callSymbolPackageName varX)]
 
+----------------------------------------
+
+/--
+Type of `INTERN-IN-PACKAGE-OF-SYMBOL`.
+
+This is axiom 61 in [PDL:9.7],
+and axiom `SYMBOLP-INTERN-IN-PACKAGE-OF-SYMBOL` in [impl].
+-/
 def axiomSymbolpInternInPackageOfSymbol : Term :=
-  -- axiom 61, symbolp-intern-in-package-of-symbol
   callSymbolp (callInternInPackageOfSymbol varX varY)
 
+----------------------------------------
+
+/--
+Reconstruction of symbols from their names and packages.
+
+This is axiom 62 in [PDL:9.7],
+and axiom `INTERN-IN-PACKAGE-OF-SYMBOL-SYMBOL-NAME` in [impl].
+-/
 def axiomInternInPackageOfSymbolSymbolName : Term :=
-  -- axiom 62, intern-in-package-of-symbol-symbol-name
   callImplies (Term.and [callSymbolp varX,
                          callEqual (callSymbolPackageName varX)
                                    (callSymbolPackageName varY)])
@@ -1260,36 +1364,106 @@ def axiomInternInPackageOfSymbolSymbolName : Term :=
                                                       varY)
                          varX)
 
+----------------------------------------
+
+/--
+Names of interned symbols.
+
+This is axiom 63 in [PDL:9.7],
+and essentially axiom `SYMBOL-NAME-INTERN-IN-PACKAGE-OF-SYMBOL`
+in [impl]
+(except that the latter uses the variables `S` and `ANY-SYMBOL`
+instead of `X` and `Y`).
+-/
 def axiomSymbolNameInternInPackageOfSymbol : Term :=
-  -- axiom 63, symbol-name-intern-in-package-of-symbol
   callImplies (Term.and [callStringp varX,
                          callSymbolp varY])
               (callEqual (callSymbolName
                           (callInternInPackageOfSymbol varX varY))
                          varX)
 
+----------------------------------------
+
+/--
+Imports of the `COMMON-LISP` package.
+
+This is not in [PDL].
+It has no corresponding axiom in [impl],
+where this equality is built into evaluation.
+-/
 def axiomLispPackage : Term :=
   callEqual (callPkgImports (.stringAscii "COMMON-LISP"))
             constNil
 
-def axiomKeywordPackage : Term := -- keyword-package
+----------------------------------------
+
+/--
+Imports of the `KEYWORD` package.
+
+This is not in [PDL];
+it is axiom `KEYWORD-PACKAGE` in [impl].
+-/
+def axiomKeywordPackage : Term :=
   callEqual (callPkgImports (.stringAscii "KEYWORD"))
             constNil
 
-def axiomAcl2Package : Term := -- acl2-package
+----------------------------------------
+
+/--
+Imports of the `ACL2` package.
+
+This is not in [PDL];
+it is essentially axiom `ACL2-PACKAGE` in [impl]
+(except that the latter uses the named constant
+`*COMMON-LISP-SYMBOLS-FROM-MAIN-LISP-PACKAGE*`).
+-/
+def axiomAcl2Package : Term :=
   callEqual (callPkgImports (.stringAscii "ACL2"))
             (.list (commonLispSymbolsFromMainLispPackage.map .symbol))
 
-def axiomAcl2InputChannelPackage : Term := -- acl2-input-channel-package
+----------------------------------------
+
+/--
+Imports of the `ACL2-INPUT-CHANNEL` package.
+
+This is not in [PDL];
+it is axiom `ACL2-INPUT-CHANNEL-PACKAGE` in [impl].
+-/
+def axiomAcl2InputChannelPackage : Term :=
   callEqual (callPkgImports (.stringAscii "ACL2-INPUT-CHANNEL"))
             constNil
 
-def axiomAcl2OutputChannelPackage : Term := -- acl2-output-channel-package
+----------------------------------------
+
+/--
+Imports of the `ACL2-OUTPUT-CHANNEL` package.
+
+This is not in [PDL];
+it is axiom `ACL2-OUTPUT-CHANNEL-PACKAGE` in [impl].
+-/
+def axiomAcl2OutputChannelPackage : Term :=
   callEqual (callPkgImports (.stringAscii "ACL2-OUTPUT-CHANNEL"))
             constNil
 
+----------------------------------------
+
+/--
+Package names of interned symbols
+with names not among the imports.
+
+This is not in [PDL];
+it is axiom `SYMBOL-PACKAGE-NAME-INTERN-IN-PACKAGE-OF-SYMBOL`
+in [impl].
+Axioms 64, 65, 67, 69, and 70 in [PDL:9.7] follow from this axiom and,
+respectively,
+`axiomAcl2InputChannelPackage`,
+`axiomAcl2OutputChannelPackage`,
+`axiomAcl2Package`,
+`axiomKeywordPackage`, and
+`axiomLispPackage`
+(the last one with `COMMON-LISP` instead of `LISP`).
+-/
 def axiomSymbolPackageNameInternInPackageOfSymbol : Term :=
-  -- symbol-package-name-intern-in-package-of-symbol
   callImplies (Term.and [callStringp varX,
                          callSymbolp varY,
                          callNot (callMemberSymbolName
@@ -1300,17 +1474,7 @@ def axiomSymbolPackageNameInternInPackageOfSymbol : Term :=
                           (callInternInPackageOfSymbol varX varY))
                          (callSymbolPackageName varY))
 
--- axiom 64 follows from
--- axiomSymbolPackageNameInternInPackageOfSymbol and
--- axiomAcl2InputChannelPackage
-
--- axiom 65 follows from
--- axiomSymbolPackageNameInternInPackageOfSymbol and
--- axiomAcl2OutputChannelPackage
-
--- axiom 67 follows from
--- axiomSymbolPackageNameInternInPackageOfSymbol and
--- axiomAcl2Package
+----------------------------------------
 
 def axiomInternInPackageOfSymbolIsIdentity : Term :=
   -- intern-in-package-of-symbol-is-identity
@@ -1328,14 +1492,6 @@ def axiomInternInPackageOfSymbolIsIdentity : Term :=
 -- axiom 68, with ACL2's list, follows from
 -- axiomInternInPackageOfSymbolIsIdentity and
 -- axiomAcl2Package
-
--- axiom 69 follows from
--- axiomSymbolPackageNameInternInPackageOfSymbol and
--- axiomKeywordPackage
-
--- axiom 70, with "COMMON-LISP" for "LISP", follows from
--- axiomSymbolPackageNameInternInPackageOfSymbol and
--- axiomLispPackage
 
 def axiomCompletionOfPlus : Term := -- axiom 71, completion-of-+
   callEqual (.add [varX, varY])
