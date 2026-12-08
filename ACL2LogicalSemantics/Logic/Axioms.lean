@@ -1041,21 +1041,61 @@ def axiomNonnegativeProduct : Term :=
 
 ----------------------------------------
 
-def axiomInteger0 : Term := -- axiom 40, integer-0
+/--
+Integrality of zero.
+
+This is axiom 40 in [PDL:9.4],
+and axiom `INTEGER-0` in [impl].
+-/
+def axiomInteger0 : Term :=
   callIntegerp constZero
 
-def axiomInteger1 : Term := -- axiom 41
+----------------------------------------
+
+/--
+Integrality of one.
+
+This is axiom 41 in [PDL:9.4].
+It has no corresponding axiom in [impl],
+where `INTEGER-1` is a theorem.
+-/
+def axiomInteger1 : Term :=
   callIntegerp constOne
 
-def axiom0LessThan1 : Term := -- axiom 42
+----------------------------------------
+
+/--
+Ordering of zero and one.
+
+This is axiom 42 in [PDL:9.4].
+It has no corresponding axiom in [impl],
+where this inequality is built into type sets.
+-/
+def axiom0LessThan1 : Term :=
   callLessThan constZero constOne
 
-def axiomIntegerStep : Term := -- axiom 43, integer-step
+----------------------------------------
+
+/--
+Closure of integers under successor and predecessor.
+
+This is axiom 43 in [PDL:9.4],
+and axiom `INTEGER-STEP` in [impl].
+-/
+def axiomIntegerStep : Term :=
   callImplies (callIntegerp varX)
               (Term.and [callIntegerp (.add [varX, constOne]),
                          callIntegerp (.add [varX, .int (-1)])])
 
-def axiomLowestTerms : Term := -- axiom 44, lowest-terms
+----------------------------------------
+
+/--
+Numerators and denominators of rationals in lowest terms.
+
+This is axiom 44 in [PDL:9.4],
+and axiom `LOWEST-TERMS` in [impl].
+-/
+def axiomLowestTerms : Term :=
   callImplies (Term.and [callIntegerp varN,
                          callRationalp varX,
                          callIntegerp varR,
@@ -1065,39 +1105,106 @@ def axiomLowestTerms : Term := -- axiom 44, lowest-terms
                          callEqual (callDenominator varX) (.mul [varN, varQ])])
               (callEqual varN constOne)
 
-def axiomConspCons : Term := -- axiom 45
+----------------------------------------
+
+/--
+Type of `CONS`.
+
+This is axiom 45 in [PDL:9.5].
+It has no corresponding axiom in [impl],
+where this fact is built into type sets.
+-/
+def axiomConspCons : Term :=
   callConsp (callCons varX varY)
 
-def axiomCarCdrElim : Term := -- axiom 46, car-cdr-elim
+----------------------------------------
+
+/--
+Reconstruction of pairs from their components.
+
+This is axiom 46 in [PDL:9.5],
+and axiom `CAR-CDR-ELIM` in [impl].
+-/
+def axiomCarCdrElim : Term :=
   callImplies (callConsp varX)
               (callEqual (callCons (callCar varX) (callCdr varX))
                          varX)
 
-def axiomCarCons : Term := -- axiom 47, car-cons
+----------------------------------------
+
+/--
+First component of a pair.
+
+This is axiom 47 in [PDL:9.5],
+and axiom `CAR-CONS` in [impl].
+-/
+def axiomCarCons : Term :=
   callEqual (callCar (callCons varX varY)) varX
 
-def axiomCdrCons : Term := -- axiom 48, cdr-cons
+----------------------------------------
+
+/--
+Second component of a pair.
+
+This is axiom 48 in [PDL:9.5],
+and axiom `CDR-CONS` in [impl].
+-/
+def axiomCdrCons : Term :=
   callEqual (callCdr (callCons varX varY)) varY
 
-def axiomCharCodeType : Term := -- axiom 49
+----------------------------------------
+
+/--
+Type of `CHAR-CODE`.
+
+This is axiom 49 in [PDL:9.6],
+while [impl] only has `CHAR-CODE-LINEAR`,
+which corresponds to the last conjunct;
+the other two conjuncts are built into type sets.
+-/
+def axiomCharCodeType : Term :=
   Term.and [callIntegerp (callCharCode varX),
             .leq constZero (callCharCode varX),
-            callLessThan (callCharCode varX) (.nat 256)] -- char-code-linear
+            callLessThan (callCharCode varX) (.nat 256)]
 
-def axiomCodeCharType : Term := -- axiom 50, code-char-type
+----------------------------------------
+
+/--
+Type of `CODE-CHAR`.
+
+This is axiom 50 in [PDL:9.6],
+and axiom `CODE-CHAR-TYPE` in [impl].
+-/
+def axiomCodeCharType : Term :=
   callCharacterp (callCodeChar varN)
 
+----------------------------------------
+
+/--
+Inversion of `CHAR-CODE` by `CODE-CHAR`.
+
+This is axiom 51 in [PDL:9.6],
+and axiom `CODE-CHAR-CHAR-CODE-IS-IDENTITY` in [impl].
+-/
 def axiomCodeCharCharCodeIsIdentity : Term :=
-  -- axiom 51, code-char-char-code-is-identity
   callImplies (callCharacterp varC)
               (callEqual (callCodeChar (callCharCode varC)) varC)
 
+----------------------------------------
+
+/--
+Inversion of `CODE-CHAR` by `CHAR-CODE`.
+
+This is axiom 52 in [PDL:9.6],
+and axiom `CHAR-CODE-CODE-CHAR-IS-IDENTITY` in [impl].
+-/
 def axiomCharCodeCodeCharIsIdentity : Term :=
-  -- axiom 52, char-code-code-char-is-identity
   callImplies (Term.and [callIntegerp varN,
                          .leq constZero varN,
                          callLessThan varN (.nat 256)])
               (callEqual (callCharCode (callCodeChar varN)) varN)
+
+----------------------------------------
 
 def axiomCoerceInverse1 : Term := -- axiom 54, coerce-inverse-1
   callImplies (callCharacterListp varX)
