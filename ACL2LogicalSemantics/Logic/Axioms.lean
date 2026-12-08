@@ -1656,9 +1656,6 @@ def axiomNoDuplicatespEqPkgImports : Term := -- no-duplicatesp-eq-pkg-imports
 def axiomSymbolpPkgWitness : Term := -- symbolp-pkg-witness
   callSymbolp (callPkgWitness varX)
 
--- characterp-page, characterp-tab, characterp-rubout, characterp-return
--- are subsumed by axiom 50, code-char-type
-
 def axiomBooleanpBadAtomLeq : Term := -- booleanp-bad-atom<=
   Term.or [callEqual (callBadAtomLeq varX varY) symT,
            callEqual (callBadAtomLeq varX varY) constNil]
