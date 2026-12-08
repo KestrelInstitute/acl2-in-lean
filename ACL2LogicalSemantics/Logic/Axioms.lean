@@ -1448,8 +1448,7 @@ def axiomAcl2OutputChannelPackage : Term :=
 ----------------------------------------
 
 /--
-Package names of interned symbols
-with names not among the imports.
+Package names of interned symbols with names not among the imports.
 
 This is not in [PDL];
 it is axiom `SYMBOL-PACKAGE-NAME-INTERN-IN-PACKAGE-OF-SYMBOL`
@@ -1476,8 +1475,16 @@ def axiomSymbolPackageNameInternInPackageOfSymbol : Term :=
 
 ----------------------------------------
 
+/--
+Interned symbols with names among the imports.
+
+This is not in [PDL];
+it is axiom `INTERN-IN-PACKAGE-OF-SYMBOL-IS-IDENTITY` in [impl].
+Axiom 68 in [PDL:9.7] follows from this axiom and `axiomAcl2Package`
+(with the list of imported symbols in [impl]
+instead of the one in [PDL]).
+-/
 def axiomInternInPackageOfSymbolIsIdentity : Term :=
-  -- intern-in-package-of-symbol-is-identity
   callImplies (Term.and [callStringp varX,
                          callSymbolp varY,
                          callMemberSymbolName
@@ -1489,9 +1496,7 @@ def axiomInternInPackageOfSymbolIsIdentity : Term :=
                            varX
                            (callPkgImports (callSymbolPackageName varY)))))
 
--- axiom 68, with ACL2's list, follows from
--- axiomInternInPackageOfSymbolIsIdentity and
--- axiomAcl2Package
+----------------------------------------
 
 def axiomCompletionOfPlus : Term := -- axiom 71, completion-of-+
   callEqual (.add [varX, varY])
