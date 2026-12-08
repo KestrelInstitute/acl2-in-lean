@@ -835,14 +835,36 @@ def axiomDistributivity : Term :=
 
 ----------------------------------------
 
-def axiomLessThanOnOthers : Term := -- axiom 26, <-on-others
+/--
+Less-than as negativity of the difference.
+
+This is axiom 26 in [PDL:9.4],
+and axiom `<-ON-OTHERS` in [impl].
+-/
+def axiomLessThanOnOthers : Term :=
   callEqual (callLessThan varX varY)
             (callLessThan (.add [varX, .neg varY]) constZero)
 
-def axiomZero : Term := -- axiom 27, zero
+----------------------------------------
+
+/--
+Irreflexivity of less-than at zero.
+
+This is axiom 27 in [PDL:9.4],
+and axiom `ZERO` in [impl].
+-/
+def axiomZero : Term :=
   callNot (callLessThan constZero constZero)
 
-def axiomTrichotomy : Term := -- axiom 28, trichotomy
+----------------------------------------
+
+/--
+Trichotomy.
+
+This is axiom 28 in [PDL:9.4],
+and axiom `TRICHOTOMY` in [impl].
+-/
+def axiomTrichotomy : Term :=
   Term.and [callImplies (callAcl2Numberp varX)
                         (Term.or [callLessThan constZero varX,
                                   callEqual varX constZero,
@@ -850,15 +872,28 @@ def axiomTrichotomy : Term := -- axiom 28, trichotomy
             Term.or [callNot (callLessThan constZero varX),
                      callNot (callLessThan constZero (.neg varX))]]
 
-def axiomPositive : Term := -- axiom 29, positive
+----------------------------------------
+
+/--
+Positivity of sums of positive numbers
+and of products of positive rationals.
+
+This is axiom 29 in [PDL:9.4],
+and essentially axiom `POSITIVE` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomPositive : Term :=
   Term.and [callImplies (Term.and [callLessThan constZero varX,
                                    callLessThan constZero varY])
                         (callLessThan constZero (.add [varX, varY])),
-            callImplies (Term.and [callRationalp varX, -- real/rationalp
-                                   callRationalp varY, -- real/rationalp
+            callImplies (Term.and [callRationalp varX,
+                                   callRationalp varY,
                                    callLessThan constZero varX,
                                    callLessThan constZero varY])
                         (callLessThan constZero (.mul [varX, varY]))]
+
+----------------------------------------
 
 def axiomRationalImplies1 : Term := -- axiom 30, rational-implies1
   callImplies (callRationalp varX)
