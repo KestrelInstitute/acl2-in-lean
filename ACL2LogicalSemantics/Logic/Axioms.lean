@@ -895,57 +895,151 @@ def axiomPositive : Term :=
 
 ----------------------------------------
 
-def axiomRationalImplies1 : Term := -- axiom 30, rational-implies1
+/--
+Integer numerators and positive integer denominators of rationals.
+
+This is axiom 30 in [PDL:9.4],
+and axiom `RATIONAL-IMPLIES1` in [impl].
+-/
+def axiomRationalImplies1 : Term :=
   callImplies (callRationalp varX)
               (Term.and [callIntegerp (callDenominator varX),
                          callIntegerp (callNumerator varX),
                          callLessThan constZero (callDenominator varX)])
 
-def axiomRationalImplies2 : Term := -- axiom 31, rational-implies2
+----------------------------------------
+
+/--
+Rationals as quotients of their numerators and denominators.
+
+This is axiom 31 in [PDL:9.4],
+and essentially axiom `RATIONAL-IMPLIES2` in [impl]
+(except that the latter swaps the two factors).
+-/
+def axiomRationalImplies2 : Term :=
   callImplies (callRationalp varX)
               (callEqual (.mul [callNumerator varX,
-                                -- factors swapped in ACL2 sources
                                 .inv (callDenominator varX)])
                          varX)
 
-def axiomComplexImplies1 : Term := -- axiom 32, complex-implies1
-  Term.and [callRationalp (callRealpart varX), -- real/rationalp
-            callRationalp (callImagpart varX)] -- real/rationalp
+----------------------------------------
 
-def axiomComplexDefinition : Term := -- axiom 33, complex-definition
-  callImplies (Term.and [callRationalp varX, -- real/rationalp
-                         callRationalp varY]) -- real/rationalp
+/--
+Rationality of real and imaginary parts.
+
+This is axiom 32 in [PDL:9.4],
+and essentially axiom `COMPLEX-IMPLIES1` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomComplexImplies1 : Term :=
+  Term.and [callRationalp (callRealpart varX),
+            callRationalp (callImagpart varX)]
+
+----------------------------------------
+
+/--
+Definition of `COMPLEX` on rationals.
+
+This is axiom 33 in [PDL:9.4],
+and essentially axiom `COMPLEX-DEFINITION` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomComplexDefinition : Term :=
+  callImplies (Term.and [callRationalp varX,
+                         callRationalp varY])
               (callEqual (callComplex varX varY)
                          (.add [varX, .mul [.complex 0 1, varY]]))
 
-def axiomSquareOfI : Term := -- axiom 34
+----------------------------------------
+
+/--
+Square of the imaginary unit.
+
+This is axiom 34 in [PDL:9.4].
+It has no corresponding axiom in [impl],
+where this equality is built into evaluation.
+-/
+def axiomSquareOfI : Term :=
   callEqual (.mul [.complex 0 1, .complex 0 1]) (.int (-1))
 
-def axiomNonzeroImagpart : Term := -- axiom 35, nonzero-imagpart
-  callImplies (callComplexRationalp varX) -- complex/complex-rationalp
+----------------------------------------
+
+/--
+Non-zero imaginary parts of complex rationals.
+
+This is axiom 35 in [PDL:9.4],
+and essentially axiom `NONZERO-IMAGPART` in [impl]
+(except that the latter uses
+the macro `COMPLEX/COMPLEX-RATIONALP`,
+which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
+-/
+def axiomNonzeroImagpart : Term :=
+  callImplies (callComplexRationalp varX)
               (callNot (callEqual constZero (callImagpart varX)))
 
-def axiomRealpartImagpartElim : Term := -- axiom 36, realpart-imagpart-elim
+----------------------------------------
+
+/--
+Reconstruction of numbers from their real and imaginary parts.
+
+This is axiom 36 in [PDL:9.4],
+and axiom `REALPART-IMAGPART-ELIM` in [impl].
+-/
+def axiomRealpartImagpartElim : Term :=
   callImplies (callAcl2Numberp varX)
               (callEqual (callComplex (callRealpart varX) (callImagpart varX))
                          varX)
 
-def axiomRealpartComplex : Term := -- axiom 37, realpart-complex
-  callImplies (Term.and [callRationalp varX, -- real/rationalp
-                         callRationalp varY]) -- real/rationalp
+----------------------------------------
+
+/--
+Real part of `COMPLEX` on rationals.
+
+This is axiom 37 in [PDL:9.4],
+and essentially axiom `REALPART-COMPLEX` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomRealpartComplex : Term :=
+  callImplies (Term.and [callRationalp varX,
+                         callRationalp varY])
               (callEqual (callRealpart (callComplex varX varY))
                          varX)
 
-def axiomImagpartComplex : Term := -- axiom 38, imagpart-complex
-  callImplies (Term.and [callRationalp varX, -- real/rationalp
-                         callRationalp varY]) -- real/rationalp
+----------------------------------------
+
+/--
+Imaginary part of `COMPLEX` on rationals.
+
+This is axiom 38 in [PDL:9.4],
+and essentially axiom `IMAGPART-COMPLEX` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomImagpartComplex : Term :=
+  callImplies (Term.and [callRationalp varX,
+                         callRationalp varY])
               (callEqual (callImagpart (callComplex varX varY))
                          varY)
 
-def axiomNonnegativeProduct : Term := -- axiom 39, nonnegative-product
-  callImplies (callRationalp varX) -- real/rationalp
+----------------------------------------
+
+/--
+Non-negativity of squares of rationals.
+
+This is axiom 39 in [PDL:9.4],
+while axiom `NONNEGATIVE-PRODUCT` in [impl]
+also has the conjunct `(REAL/RATIONALP (* X X))` in the conclusion
+(and uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomNonnegativeProduct : Term :=
+  callImplies (callRationalp varX)
               (.leq constZero (.mul [varX, varX]))
-              -- and (real/rationalp (* x x))
+
+----------------------------------------
 
 def axiomInteger0 : Term := -- axiom 40, integer-0
   callIntegerp constZero
