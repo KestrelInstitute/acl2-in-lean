@@ -1498,7 +1498,13 @@ def axiomInternInPackageOfSymbolIsIdentity : Term :=
 
 ----------------------------------------
 
-def axiomCompletionOfPlus : Term := -- axiom 71, completion-of-+
+/--
+Completion of addition.
+
+This is axiom 71 in [PDL:9.8],
+and axiom `COMPLETION-OF-+` in [impl].
+-/
+def axiomCompletionOfPlus : Term :=
   callEqual (.add [varX, varY])
             (callIf (callAcl2Numberp varX)
                     (callIf (callAcl2Numberp varY)
@@ -1508,7 +1514,15 @@ def axiomCompletionOfPlus : Term := -- axiom 71, completion-of-+
                             varY
                             constZero))
 
-def axiomCompletionOfTimes : Term := -- axiom 72, completion-of-*
+----------------------------------------
+
+/--
+Completion of multiplication.
+
+This is axiom 72 in [PDL:9.8],
+and axiom `COMPLETION-OF-*` in [impl].
+-/
+def axiomCompletionOfTimes : Term :=
   callEqual (.mul [varX, varY])
             (callIf (callAcl2Numberp varX)
                     (callIf (callAcl2Numberp varY)
@@ -1516,24 +1530,51 @@ def axiomCompletionOfTimes : Term := -- axiom 72, completion-of-*
                             constZero)
                     constZero)
 
-def axiomCompletionOfUnaryMinus : Term := -- axiom 73, completion-of-unary-minus
+----------------------------------------
+
+/--
+Completion of arithmetic negation.
+
+This is axiom 73 in [PDL:9.8],
+and axiom `COMPLETION-OF-UNARY-MINUS` in [impl].
+-/
+def axiomCompletionOfUnaryMinus : Term :=
   callEqual (.neg varX)
             (callIf (callAcl2Numberp varX)
                     (.neg varX)
                     constZero)
 
-def axiomCompletionOfUnarySlash : Term := -- axiom 74, completion-of-unary-/
+----------------------------------------
+
+/--
+Completion of reciprocal.
+
+This is axiom 74 in [PDL:9.8],
+and axiom `COMPLETION-OF-UNARY- /` in [impl].
+(The extra space is to avoid closing the doc comment prematurely.)
+-/
+def axiomCompletionOfUnarySlash : Term :=
   callEqual (.inv varX)
             (callIf (Term.and [callAcl2Numberp varX,
                                callNot (callEqual varX constZero)])
                     (.inv varX)
                     constZero)
 
-def axiomCompletionOfLessThan : Term := -- axiom 75, completion-of-<
+----------------------------------------
+
+/--
+Completion of less-than.
+
+This is axiom 75 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-<` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomCompletionOfLessThan : Term :=
   callEqual
    (callLessThan varX varY)
-   (callIf (Term.and [callRationalp varX,  -- real/rationalp
-                      callRationalp varY]) -- real/rationalp
+   (callIf (Term.and [callRationalp varX,
+                      callRationalp varY])
            (callLessThan varX varY)
            (Term.let
             [(acl2Sym "X1",
@@ -1547,25 +1588,61 @@ def axiomCompletionOfLessThan : Term := -- axiom 75, completion-of-<
                                 callLessThan (callImagpart varX1)
                                              (callImagpart varY1)]])))
 
-def axiomCompletionOfCar : Term := -- axiom 76, completion-of-car
+----------------------------------------
+
+/--
+Completion of `CAR`.
+
+This is axiom 76 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-CAR` in [impl]
+(except that the latter uses `COND` instead of `IF`).
+-/
+def axiomCompletionOfCar : Term :=
   callEqual (callCar varX)
             (callIf (callConsp varX)
                     (callCar varX)
                     constNil)
 
-def axiomCompletionOfCdr : Term := -- axiom 77, completion-of-cdr
+----------------------------------------
+
+/--
+Completion of `CDR`.
+
+This is axiom 77 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-CDR` in [impl]
+(except that the latter uses `COND` instead of `IF`).
+-/
+def axiomCompletionOfCdr : Term :=
   callEqual (callCdr varX)
             (callIf (callConsp varX)
                     (callCdr varX)
                     constNil)
 
-def axiomCompletionOfCharCode : Term := -- axiom 78, completion-of-char-code
+----------------------------------------
+
+/--
+Completion of `CHAR-CODE`.
+
+This is axiom 78 in [PDL:9.8],
+and axiom `COMPLETION-OF-CHAR-CODE` in [impl].
+-/
+def axiomCompletionOfCharCode : Term :=
   callEqual (callCharCode varX)
             (callIf (callCharacterp varX)
                     (callCharCode varX)
                     constZero)
 
-def axiomCompletionOfCodeChar : Term := -- axiom 79, completion-of-code-char
+----------------------------------------
+
+/--
+Completion of `CODE-CHAR`.
+
+This is axiom 79 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-CODE-CHAR` in [impl]
+(except that the latter uses the named constant `*NULL-CHAR*`,
+whose value is `(CODE-CHAR 0)`).
+-/
+def axiomCompletionOfCodeChar : Term :=
   callEqual (callCodeChar varX)
             (callIf (Term.and [callIntegerp varX,
                                .geq varX constZero,
@@ -1573,16 +1650,36 @@ def axiomCompletionOfCodeChar : Term := -- axiom 79, completion-of-code-char
                     (callCodeChar varX)
                     (callCodeChar constZero))
 
-def axiomCompletionOfComplex : Term := -- axiom 80, completion-of-complex
+----------------------------------------
+
+/--
+Completion of `COMPLEX`.
+
+This is axiom 80 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-COMPLEX` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
+-/
+def axiomCompletionOfComplex : Term :=
   callEqual (callComplex varX varY)
-            (callComplex (callIf (callRationalp varX) -- real/rationalp
+            (callComplex (callIf (callRationalp varX)
                                  varX
                                  constZero)
-                         (callIf (callRationalp varY) -- real/rationalp
+                         (callIf (callRationalp varY)
                                  varY
                                  constZero))
 
-def axiomCompletionOfCoerce : Term := -- axiom 81, completion-of-coerce
+----------------------------------------
+
+/--
+Completion of `COERCE`.
+
+This is axiom 81 in [PDL:9.8],
+and essentially axiom `COMPLETION-OF-COERCE` in [impl]
+(except that the latter uses `COND`
+instead of the outer `IF`).
+-/
+def axiomCompletionOfCoerce : Term :=
   callEqual (callCoerce varX varY)
             (callIf (callEqual varY symList)
                     (callIf (callStringp varX)
@@ -1591,83 +1688,203 @@ def axiomCompletionOfCoerce : Term := -- axiom 81, completion-of-coerce
                     (callCoerce (callMakeCharacterList varX)
                                 constString))
 
+----------------------------------------
+
+/--
+Completion of `DENOMINATOR`.
+
+This is axiom 82 in [PDL:9.8],
+and axiom `COMPLETION-OF-DENOMINATOR` in [impl].
+-/
 def axiomCompletionOfDenominator : Term :=
-  -- axiom 82, completion-of-denominator
   callEqual (callDenominator varX)
             (callIf (callRationalp varX)
                     (callDenominator varX)
                     constOne)
 
-def axiomCompletionOfImagpart : Term := -- axiom 83, completion-of-imagpart
+----------------------------------------
+
+/--
+Completion of `IMAGPART`.
+
+This is axiom 83 in [PDL:9.8],
+and axiom `COMPLETION-OF-IMAGPART` in [impl].
+-/
+def axiomCompletionOfImagpart : Term :=
   callEqual (callImagpart varX)
             (callIf (callAcl2Numberp varX)
                     (callImagpart varX)
                     constZero)
 
+----------------------------------------
+
+/--
+Completion of `INTERN-IN-PACKAGE-OF-SYMBOL`.
+
+This is axiom 84 in [PDL:9.8],
+and axiom `COMPLETION-OF-INTERN-IN-PACKAGE-OF-SYMBOL` in [impl].
+-/
 def axiomCompletionOfInternInPackageOfSymbol : Term :=
-  -- axiom 84, completion-of-intern-in-package-of-symbol
   callEqual (callInternInPackageOfSymbol varX varY)
             (callIf (Term.and [callStringp varX,
                                callSymbolp varY])
                     (callInternInPackageOfSymbol varX varY)
                     constNil)
 
-def axiomCompletionOfNumerator : Term := -- axiom 85, completion-of-numerator
+----------------------------------------
+
+/--
+Completion of `NUMERATOR`.
+
+This is axiom 85 in [PDL:9.8],
+and axiom `COMPLETION-OF-NUMERATOR` in [impl].
+-/
+def axiomCompletionOfNumerator : Term :=
   callEqual (callNumerator varX)
             (callIf (callRationalp varX)
                     (callNumerator varX)
                     constZero)
 
-def axiomCompletionOfRealpart : Term := -- axiom 86, completion-of-realpart
+----------------------------------------
+
+/--
+Completion of `REALPART`.
+
+This is axiom 86 in [PDL:9.8],
+and axiom `COMPLETION-OF-REALPART` in [impl].
+-/
+def axiomCompletionOfRealpart : Term :=
   callEqual (callRealpart varX)
             (callIf (callAcl2Numberp varX)
                     (callRealpart varX)
                     constZero)
 
-def axiomCompletionOfSymbolName : Term := -- axiom 87, completion-of-symbol-name
+----------------------------------------
+
+/--
+Completion of `SYMBOL-NAME`.
+
+This is axiom 87 in [PDL:9.8],
+and axiom `COMPLETION-OF-SYMBOL-NAME` in [impl].
+-/
+def axiomCompletionOfSymbolName : Term :=
   callEqual (callSymbolName varX)
             (callIf (callSymbolp varX)
                     (callSymbolName varX)
                     (.stringAscii ""))
 
+----------------------------------------
+
+/--
+Completion of `SYMBOL-PACKAGE-NAME`.
+
+This is axiom 88 in [PDL:9.8],
+and axiom `COMPLETION-OF-SYMBOL-PACKAGE-NAME` in [impl].
+-/
 def axiomCompletionOfSymbolPackageName : Term :=
-  -- axiom 88, completion-of-symbol-package-name
   callEqual (callSymbolPackageName varX)
             (callIf (callSymbolp varX)
                     (callSymbolPackageName varX)
                     (.stringAscii ""))
 
-def axiomAcl2CountType : Term := -- axiom 95
+----------------------------------------
+
+/--
+Type of `ACL2-COUNT`.
+
+This is axiom 95 in [PDL:10.1].
+It has no corresponding axiom in [impl],
+where this fact is the type prescription of `ACL2-COUNT`.
+-/
+def axiomAcl2CountType : Term :=
   Term.and [callIntegerp (callAcl2Count varX),
             .leq constZero (callAcl2Count varX)]
 
-def axiomCompletionOfPkgImports : Term := -- completion-of-pkg-imports
+----------------------------------------
+
+/--
+Completion of `PKG-IMPORTS`.
+
+This is not in [PDL];
+it is axiom `COMPLETION-OF-PKG-IMPORTS` in [impl].
+-/
+def axiomCompletionOfPkgImports : Term :=
   callEqual (callPkgImports varX)
             (callIf (callStringp varX)
                     (callPkgImports varX)
                     constNil)
 
-def axiomSymbolListpPkgImports : Term := -- symbol-listp-pkg-imports
+----------------------------------------
+
+/--
+Type of `PKG-IMPORTS`.
+
+This is not in [PDL];
+it is axiom `SYMBOL-LISTP-PKG-IMPORTS` in [impl].
+-/
+def axiomSymbolListpPkgImports : Term :=
   callSymbolListp (callPkgImports varPkg)
 
-def axiomNoDuplicatespEqPkgImports : Term := -- no-duplicatesp-eq-pkg-imports
+----------------------------------------
+
+/--
+Absence of duplicates in the imports of packages.
+
+This is not in [PDL];
+it is essentially axiom `NO-DUPLICATESP-EQ-PKG-IMPORTS` in [impl]
+(except that the latter uses the macro `NO-DUPLICATESP-EQ`,
+which is logically `NO-DUPLICATESP-EQUAL`).
+-/
+def axiomNoDuplicatespEqPkgImports : Term :=
   callNoDuplicatespEqual (callPkgImports varPkg)
 
-def axiomSymbolpPkgWitness : Term := -- symbolp-pkg-witness
+----------------------------------------
+
+/--
+Type of `PKG-WITNESS`.
+
+This is not in [PDL];
+it is axiom `SYMBOLP-PKG-WITNESS` in [impl].
+-/
+def axiomSymbolpPkgWitness : Term :=
   callSymbolp (callPkgWitness varX)
 
-def axiomBooleanpBadAtomLeq : Term := -- booleanp-bad-atom<=
+----------------------------------------
+
+/--
+Boolean-valuedness of `BAD-ATOM<=`.
+
+This is not in [PDL];
+it is axiom `BOOLEANP-BAD-ATOM<=` in [impl].
+-/
+def axiomBooleanpBadAtomLeq : Term :=
   Term.or [callEqual (callBadAtomLeq varX varY) symT,
            callEqual (callBadAtomLeq varX varY) constNil]
 
-def axiomBadAtomLeqAntisymmetric : Term := -- bad-atom<=-antisymmetric
+----------------------------------------
+
+/--
+Antisymmetry of `BAD-ATOM<=` on bad atoms.
+
+This is not in [PDL];
+it is axiom `BAD-ATOM<=-ANTISYMMETRIC` in [impl].
+-/
+def axiomBadAtomLeqAntisymmetric : Term :=
   callImplies (Term.and [callBadAtom varX,
                          callBadAtom varY,
                          callBadAtomLeq varX varY,
                          callBadAtomLeq varY varX])
               (callEqual varX varY)
 
-def axiomBadAtomLeqTransitive : Term := -- bad-atom<=-transitive
+----------------------------------------
+
+/--
+Transitivity of `BAD-ATOM<=` on bad atoms.
+
+This is not in [PDL];
+it is axiom `BAD-ATOM<=-TRANSITIVE` in [impl].
+-/
+def axiomBadAtomLeqTransitive : Term :=
   callImplies (Term.and [callBadAtomLeq varX varY,
                          callBadAtomLeq varY varZ,
                          callBadAtom varX,
@@ -1675,7 +1892,15 @@ def axiomBadAtomLeqTransitive : Term := -- bad-atom<=-transitive
                          callBadAtom varZ])
               (callBadAtomLeq varX varZ)
 
-def axiomBadAtomLeqTotal : Term := -- bad-atom<=-total
+----------------------------------------
+
+/--
+Totality of `BAD-ATOM<=` on bad atoms.
+
+This is not in [PDL];
+it is axiom `BAD-ATOM<=-TOTAL` in [impl].
+-/
+def axiomBadAtomLeqTotal : Term :=
   callImplies (Term.and [callBadAtom varX,
                          callBadAtom varY])
               (Term.or [callBadAtomLeq varX varY,
