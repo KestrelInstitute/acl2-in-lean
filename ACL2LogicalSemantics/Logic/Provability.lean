@@ -147,6 +147,10 @@ as `Provable Φ φ`.
 The `fromAxiom` inference rule is implied by [PDL:2].
 It makes every formula in `Φ` provable.
 
+The `fromBuiltinFormulaAxiom` and `fromBuiltinTermAxiom` inference rules
+say that the built-in axioms are always provable.
+See the documentation of this module for a discussion on this.
+
 The `propositional` inference rule captures
 the propositional axiom schema in [PDL:5].
 
@@ -161,10 +165,6 @@ inference rules capture the homonymous rules of inference in [PDL:5].
 The `equalityFunc` inference rule captures
 the equality axiom schema for functions in [PDL:5].
 
-The `fromBuiltinFormulaAxiom` and `fromBuiltinTermAxiom` inference rules
-say that the built-in axioms are always provable.
-See the documentation of this module for a discussion on this.
-
 The `induction` inference rule
 captures the homonymous rule of inference in [PDL:11].
 -/
@@ -172,6 +172,12 @@ inductive Provable (Φ : Finset Formula) : Formula → Prop where
   | fromAxiom (φ : Formula) :
     φ ∈ Φ →
     Provable Φ φ
+  | fromBuiltinFormulaAxiom (φ : Formula) :
+    φ ∈ formulaAxioms →
+    Provable Φ φ
+  | fromBuiltinTermAxiom (t : Term) :
+    t ∈ termAxioms →
+    Provable Φ (.neq t constNil)
   | propositional (φ : Formula) :
     Provable Φ (.or (.not φ) φ)
   | expansion (φ1 : Formula) (φ2 : Formula) :
@@ -192,12 +198,6 @@ inductive Provable (Φ : Finset Formula) : Formula → Prop where
     Provable Φ (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
     Provable Φ (axiomSchemaEqualityForFunctions f n)
-  | fromBuiltinFormulaAxiom (φ : Formula) :
-    φ ∈ formulaAxioms →
-    Provable Φ φ
-  | fromBuiltinTermAxiom (t : Term) :
-    t ∈ termAxioms →
-    Provable Φ (.neq t constNil)
   | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
               (lenProof : qs.length = σss.length := by simp) :
     Provable Φ (inductionBase p qs) →
