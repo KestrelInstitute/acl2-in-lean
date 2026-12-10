@@ -19,9 +19,9 @@ Our formalization uses a more modular approach,
 where the provability of formulas is defined
 in the context of a set of formulas,
 which can be viewed as the (explicit and implicit) axioms in the history.
-We formulate provability as sequents of the form `Φ ⊢ φ`,
+We formulate provability as judgments of the form `Φ ⊢ φ`,
 where `Φ` is the set of formulas and `φ` is the formula.
-We formalize sequents via a binary predicate,
+We formalize these judgments via a binary predicate,
 inductively defined via inference rules.
 
 Our inference rules capture
@@ -141,11 +141,10 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 /--
 Provability of a formula `φ` from a set of formulas `Φ`.
 
-We formalize the sequent `Φ ⊢ φ` (see the documentation of this module)
+We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
 as `Provable Φ φ`.
 
 The `assumption` inference rule is implied by [PDL:2].
-It captures the nature of the sequent.
 
 The `propositional` inference rule captures
 the propositional axiom schema in [PDL:5].
