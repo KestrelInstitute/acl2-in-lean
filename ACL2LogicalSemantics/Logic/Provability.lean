@@ -144,7 +144,8 @@ Provability of a formula `φ` from a set of formulas `Φ`.
 We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
 as `Provable Φ φ`.
 
-The `assumption` inference rule is implied by [PDL:2].
+The `fromAxiom` inference rule is implied by [PDL:2].
+It makes every formula in `Φ` provable.
 
 The `propositional` inference rule captures
 the propositional axiom schema in [PDL:5].
@@ -168,7 +169,7 @@ The `induction` inference rule
 captures the homonymous rule of inference in [PDL:11].
 -/
 inductive Provable (Φ : Finset Formula) : Formula → Prop where
-  | assumption (φ : Formula) :
+  | fromAxiom (φ : Formula) :
     φ ∈ Φ →
     Provable Φ φ
   | propositional (φ : Formula) :
