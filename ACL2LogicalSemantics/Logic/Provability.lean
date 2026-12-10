@@ -161,7 +161,7 @@ inference rules capture the homonymous rules of inference in [PDL:5].
 The `equalityFunc` inference rule captures
 the equality axiom schema for functions in [PDL:5].
 
-The `axiomFormula` and `axiomTerm` inference rules
+The `fromBuiltinFormulaAxiom` and `fromBuiltinTermAxiom` inference rules
 say that the built-in axioms are always provable.
 See the documentation of this module for a discussion on this.
 
@@ -192,10 +192,10 @@ inductive Provable (Φ : Finset Formula) : Formula → Prop where
     Provable Φ (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
     Provable Φ (axiomSchemaEqualityForFunctions f n)
-  | axiomFormula (φ : Formula) :
+  | fromBuiltinFormulaAxiom (φ : Formula) :
     φ ∈ formulaAxioms →
     Provable Φ φ
-  | axiomTerm (t : Term) :
+  | fromBuiltinTermAxiom (t : Term) :
     t ∈ termAxioms →
     Provable Φ (.neq t constNil)
   | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
