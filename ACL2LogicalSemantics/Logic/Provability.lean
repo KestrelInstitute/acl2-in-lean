@@ -142,7 +142,7 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 -/
 
 /--
-Provability of a formula `φ` from a set of formulas `Φ`.
+Provability of a theorem `φ` from a set of axioms `Φ`.
 
 We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
 as `Provable Φ φ`.
