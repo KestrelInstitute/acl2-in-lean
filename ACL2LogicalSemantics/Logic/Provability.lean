@@ -208,3 +208,36 @@ inductive IsTheorem (axioms : Finset Formula) : Formula → Prop where
     IsTheorem axioms (inductionOrdinal m) →
     (∀ φ ∈ inductionMeasures m qs σss lenProof, IsTheorem axioms φ) →
     IsTheorem axioms (.neq p constNil)
+
+--------------------------------------------------------------------------------
+
+/-!
+## Monotonicity of Provability
+-/
+
+/--
+Monotonicity of provability with respect to the axioms.
+
+A theorem remains a theorem when more axioms are added:
+if `axioms1 ⊆ axioms2`,
+every theorem of `axioms1` is also a theorem of `axioms2`.
+
+The proof is by induction on the derivation of the theorem;
+the inclusion is only needed for the `fromAxiom` inference rule.
+-/
+theorem IsTheorem.mono {axioms1 axioms2 : Finset Formula} {φ : Formula}
+                       (hsub : axioms1 ⊆ axioms2) (h : IsTheorem axioms1 φ)
+                       : IsTheorem axioms2 φ := by
+  induction h with
+  | fromAxiom φ hmem => exact .fromAxiom φ (hsub hmem)
+  | fromBuiltinFormulaAxiom φ hmem => exact .fromBuiltinFormulaAxiom φ hmem
+  | fromBuiltinTermAxiom t hmem => exact .fromBuiltinTermAxiom t hmem
+  | propositional φ => exact .propositional φ
+  | expansion φ1 φ2 _ ih => exact .expansion φ1 φ2 ih
+  | contraction φ _ ih => exact .contraction φ ih
+  | associativity φ1 φ2 φ3 _ ih => exact .associativity φ1 φ2 φ3 ih
+  | cut φ1 φ2 φ3 _ _ ih1 ih2 => exact .cut φ1 φ2 φ3 ih1 ih2
+  | instantiation φ σ _ ih => exact .instantiation φ σ ih
+  | equalityFunc f n => exact .equalityFunc f n
+  | induction p qs σss m lenProof _ _ _ _ ihBase ihSteps ihOrdinal ihMeasures =>
+    exact .induction p qs σss m lenProof ihBase ihSteps ihOrdinal ihMeasures
