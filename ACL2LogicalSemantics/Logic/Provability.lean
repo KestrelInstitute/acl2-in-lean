@@ -145,13 +145,13 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 Provability of a theorem `φ` from a set of axioms `Φ`.
 
 We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
-as `Provable Φ φ`.
+as `Provable axioms theorem`, where `axioms` is `Φ` and `theorem` is `φ`.
 
 The `fromAxiom` inference rule is implied by [PDL:2].
-It makes every formula in `Φ` provable.
+It makes every axiom in the set a theorem.
 
 The `fromBuiltinFormulaAxiom` and `fromBuiltinTermAxiom` inference rules
-say that the built-in axioms are always provable.
+say that the built-in axioms are theorems.
 See the documentation of this module for a discussion on this.
 
 The `propositional` inference rule captures
@@ -171,40 +171,40 @@ the equality axiom schema for functions in [PDL:5].
 The `induction` inference rule
 captures the homonymous rule of inference in [PDL:11].
 -/
-inductive Provable (Φ : Finset Formula) : Formula → Prop where
+inductive Provable (axioms : Finset Formula) : Formula → Prop where
   | fromAxiom (φ : Formula) :
-    φ ∈ Φ →
-    Provable Φ φ
+    φ ∈ axioms →
+    Provable axioms φ
   | fromBuiltinFormulaAxiom (φ : Formula) :
     φ ∈ formulaAxioms →
-    Provable Φ φ
+    Provable axioms φ
   | fromBuiltinTermAxiom (t : Term) :
     t ∈ termAxioms →
-    Provable Φ (.neq t constNil)
+    Provable axioms (.neq t constNil)
   | propositional (φ : Formula) :
-    Provable Φ (.or (.not φ) φ)
+    Provable axioms (.or (.not φ) φ)
   | expansion (φ1 : Formula) (φ2 : Formula) :
-    Provable Φ φ2 →
-    Provable Φ (.or φ1 φ2)
+    Provable axioms φ2 →
+    Provable axioms (.or φ1 φ2)
   | contraction (φ : Formula) :
-    Provable Φ (.or φ φ) →
-    Provable Φ φ
+    Provable axioms (.or φ φ) →
+    Provable axioms φ
   | associativity (φ1 : Formula) (φ2 : Formula) (φ3 : Formula) :
-    Provable Φ (.or φ1 (.or φ2 φ3)) →
-    Provable Φ (.or (.or φ1 φ2) φ3)
+    Provable axioms (.or φ1 (.or φ2 φ3)) →
+    Provable axioms (.or (.or φ1 φ2) φ3)
   | cut (φ1 : Formula) (φ2 : Formula) (φ3 : Formula) :
-    Provable Φ (.or φ1 φ2) →
-    Provable Φ (.or (.not φ1) φ3) →
-    Provable Φ (.or φ2 φ3)
+    Provable axioms (.or φ1 φ2) →
+    Provable axioms (.or (.not φ1) φ3) →
+    Provable axioms (.or φ2 φ3)
   | instantiation (φ : Formula) (σ : Subst) :
-    Provable Φ φ →
-    Provable Φ (φ.subst σ)
+    Provable axioms φ →
+    Provable axioms (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
-    Provable Φ (axiomSchemaEqualityForFunctions f n)
+    Provable axioms (axiomSchemaEqualityForFunctions f n)
   | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
               (lenProof : qs.length = σss.length := by simp) :
-    Provable Φ (inductionBase p qs) →
-    (∀ φ ∈ inductionSteps p qs σss lenProof, Provable Φ φ) →
-    Provable Φ (inductionOrdinal m) →
-    (∀ φ ∈ inductionMeasures m qs σss lenProof, Provable Φ φ) →
-    Provable Φ (.neq p constNil)
+    Provable axioms (inductionBase p qs) →
+    (∀ φ ∈ inductionSteps p qs σss lenProof, Provable axioms φ) →
+    Provable axioms (inductionOrdinal m) →
+    (∀ φ ∈ inductionMeasures m qs σss lenProof, Provable axioms φ) →
+    Provable axioms (.neq p constNil)
