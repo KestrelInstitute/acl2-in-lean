@@ -80,7 +80,7 @@ Constants [PDL:4].
 
 These are called 'primitive formal constants' in [PDL:4],
 but we use the shorter 'constants' in the context of the logic,
-or 'logical constants' to distinguish them
+or 'logic constants' to distinguish them
 from the quoted constant abbreviations.
 
 We only include the first four in [PDL:T2],
@@ -108,7 +108,7 @@ Terms [PDL:4].
 
 These are called 'formal terms' in [PDL:4],
 but we use the shorter 'terms' in the context of the logic,
-or 'logical terms' to distinguish them from
+or 'logic terms' to distinguish them from
 untranslated terms and translated terms [man:term].
 -/
 inductive Term where

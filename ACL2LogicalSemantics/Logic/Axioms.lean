@@ -1375,7 +1375,7 @@ def axiomSymbolNamePkgWitness : Term :=
 ----------------------------------------
 
 /--
-Link between the `NIL` logical constant
+Link between the `NIL` logic constant
 and the `NIL` quoted constant abbreviation.
 
 This corresponds to the first conjunct of axiom 59 in [PDL:9.7],
@@ -1391,7 +1391,7 @@ def axiomNilSymbol : Term :=
 ----------------------------------------
 
 /--
-Link between the `STRING` logical constant
+Link between the `STRING` logic constant
 and the `STRING` quoted constant abbreviation.
 
 This corresponds to the second conjunct of axiom 59 in [PDL:9.7],
