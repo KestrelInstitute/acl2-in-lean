@@ -188,8 +188,10 @@ def axiomBooleanpDef : Formula :=
 Definition of `ACL2-NUMBERP`.
 
 This is axiom 11 in [PDL:9.3].
-It has no corresponding definition in [impl],
-where `ACL2-NUMBERP` is a primitive [man:primitive].
+It has no corresponding function definition in [impl],
+where `ACL2-NUMBERP` is a primitive [man:primitive];
+but it has a corresponding axiom `ACL2-NUMBERP-DEFINITION` in [impl],
+which is phrased with `EQUAL` (i.e. as a term).
 -/
 def axiomAcl2NumberpDef : Formula :=
   .eq (callAcl2Numberp varX)
