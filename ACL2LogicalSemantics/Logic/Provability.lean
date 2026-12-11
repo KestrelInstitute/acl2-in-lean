@@ -145,7 +145,7 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 Provability of a theorem `φ` from a set of axioms `Φ`.
 
 We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
-as `Provable Φ φ`.
+as `IsTheorem Φ φ`.
 
 The `fromAxiom` inference rule is implied by [PDL:2].
 It makes every axiom in the set a theorem.
@@ -171,40 +171,40 @@ the equality axiom schema for functions in [PDL:5].
 The `induction` inference rule
 captures the homonymous rule of inference in [PDL:11].
 -/
-inductive Provable (axioms : Finset Formula) : Formula → Prop where
+inductive IsTheorem (axioms : Finset Formula) : Formula → Prop where
   | fromAxiom (φ : Formula) :
     φ ∈ axioms →
-    Provable axioms φ
+    IsTheorem axioms φ
   | fromBuiltinFormulaAxiom (φ : Formula) :
     φ ∈ formulaAxioms →
-    Provable axioms φ
+    IsTheorem axioms φ
   | fromBuiltinTermAxiom (t : Term) :
     t ∈ termAxioms →
-    Provable axioms (.neq t constNil)
+    IsTheorem axioms (.neq t constNil)
   | propositional (φ : Formula) :
-    Provable axioms (.or (.not φ) φ)
+    IsTheorem axioms (.or (.not φ) φ)
   | expansion (φ1 : Formula) (φ2 : Formula) :
-    Provable axioms φ2 →
-    Provable axioms (.or φ1 φ2)
+    IsTheorem axioms φ2 →
+    IsTheorem axioms (.or φ1 φ2)
   | contraction (φ : Formula) :
-    Provable axioms (.or φ φ) →
-    Provable axioms φ
+    IsTheorem axioms (.or φ φ) →
+    IsTheorem axioms φ
   | associativity (φ1 : Formula) (φ2 : Formula) (φ3 : Formula) :
-    Provable axioms (.or φ1 (.or φ2 φ3)) →
-    Provable axioms (.or (.or φ1 φ2) φ3)
+    IsTheorem axioms (.or φ1 (.or φ2 φ3)) →
+    IsTheorem axioms (.or (.or φ1 φ2) φ3)
   | cut (φ1 : Formula) (φ2 : Formula) (φ3 : Formula) :
-    Provable axioms (.or φ1 φ2) →
-    Provable axioms (.or (.not φ1) φ3) →
-    Provable axioms (.or φ2 φ3)
+    IsTheorem axioms (.or φ1 φ2) →
+    IsTheorem axioms (.or (.not φ1) φ3) →
+    IsTheorem axioms (.or φ2 φ3)
   | instantiation (φ : Formula) (σ : Subst) :
-    Provable axioms φ →
-    Provable axioms (φ.subst σ)
+    IsTheorem axioms φ →
+    IsTheorem axioms (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
-    Provable axioms (axiomSchemaEqualityForFunctions f n)
+    IsTheorem axioms (axiomSchemaEqualityForFunctions f n)
   | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
               (lenProof : qs.length = σss.length := by simp) :
-    Provable axioms (inductionBase p qs) →
-    (∀ φ ∈ inductionSteps p qs σss lenProof, Provable axioms φ) →
-    Provable axioms (inductionOrdinal m) →
-    (∀ φ ∈ inductionMeasures m qs σss lenProof, Provable axioms φ) →
-    Provable axioms (.neq p constNil)
+    IsTheorem axioms (inductionBase p qs) →
+    (∀ φ ∈ inductionSteps p qs σss lenProof, IsTheorem axioms φ) →
+    IsTheorem axioms (inductionOrdinal m) →
+    (∀ φ ∈ inductionMeasures m qs σss lenProof, IsTheorem axioms φ) →
+    IsTheorem axioms (.neq p constNil)
