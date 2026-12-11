@@ -145,7 +145,7 @@ def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
 Provability of a theorem `φ` from a set of axioms `Φ`.
 
 We formalize the judgment `Φ ⊢ φ` (see the documentation of this module)
-as `Provable axioms theorem`, where `axioms` is `Φ` and `theorem` is `φ`.
+as `Provable Φ φ`.
 
 The `fromAxiom` inference rule is implied by [PDL:2].
 It makes every axiom in the set a theorem.
