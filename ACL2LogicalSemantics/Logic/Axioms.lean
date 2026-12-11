@@ -192,6 +192,10 @@ It has no corresponding function definition in [impl],
 where `ACL2-NUMBERP` is a primitive [man:primitive];
 but it has a corresponding axiom `ACL2-NUMBERP-DEFINITION` in [impl],
 which is phrased with `EQUAL` (i.e. as a term).
+
+Axiom `BOOLEANP-ACL2-NUMBERP` in [impl] should be derivable from this axiom,
+`axiomBooleanpComplexRationalp`, and `axiomBooleanpRationalp`;
+we plan to prove that.
 -/
 def axiomAcl2NumberpDef : Formula :=
   .eq (callAcl2Numberp varX)
