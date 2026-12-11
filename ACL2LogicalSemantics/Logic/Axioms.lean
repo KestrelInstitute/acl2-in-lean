@@ -1238,9 +1238,9 @@ def axiomCdrCons : Term :=
 Type of `CHAR-CODE`.
 
 This is axiom 49 in [PDL:9.6],
-while [impl] only has `CHAR-CODE-LINEAR`,
-which corresponds to the last conjunct;
-the other two conjuncts are built into type sets.
+while [impl] has two axioms:
+`NATP-CHAR-CODE`, which corresponds to the first two conjuncts;
+and `CHAR-CODE-LINEAR`, which corresponds to the last conjunct.
 -/
 def axiomCharCodeType : Term :=
   Term.and [callIntegerp (callCharCode varX),
