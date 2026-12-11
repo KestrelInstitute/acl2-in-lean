@@ -615,27 +615,105 @@ def formulaAxioms : Finset Formula :=
 ----------------------------------------
 
 /--
-Boolean-valuedness of some functions.
+Boolean-valuedness of `COMPLEX-RATIONALP`.
 
-This is axiom 10 in [PDL:9.2],
-while [impl] only has `BOOLEANP-CHARACTERP`,
-which corresponds to one conjunct.
-
-The conjunct for `EQUAL` may be redundant,
-given `axiomEqualDefT` and `axiomEqualDefNil`.
-We may also need to add conjuncts for more functions
-that do not have defining axioms.
+This is the first conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-COMPLEX-RATIONALP` in [impl].
 -/
-def axiomBooleanValuedFunctions : Term :=
-  Term.and [callBooleanp (callComplexRationalp varX),
-            callBooleanp (callRationalp varX),
-            callBooleanp (callIntegerp varX),
-            callBooleanp (callEqual varX varY),
-            callBooleanp (callConsp varX),
-            callBooleanp (callSymbolp varX),
-            callBooleanp (callStringp varX),
-            callBooleanp (callCharacterp varX),
-            callBooleanp (callLessThan varX varY)]
+def axiomBooleanpComplexRationalp : Term :=
+  callBooleanp (callComplexRationalp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `RATIONALP`.
+
+This is the second conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-RATIONALP` in [impl].
+-/
+def axiomBooleanpRationalp : Term :=
+  callBooleanp (callRationalp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `INTEGERP`.
+
+This is the third conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-INTEGERP` in [impl].
+-/
+def axiomBooleanpIntegerp : Term :=
+  callBooleanp (callIntegerp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `EQUAL`.
+
+This is the fourth conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-EQUAL` in [impl].
+
+This axiom should be redundant,
+given `axiomEqualDefT` and `axiomEqualDefNil`;
+we plan to prove that.
+-/
+def axiomBooleanpEqual : Term :=
+  callBooleanp (callEqual varX varY)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `CONSP`.
+
+This is the fifth conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-CONSP` in [impl].
+-/
+def axiomBooleanpConsp : Term :=
+  callBooleanp (callConsp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `SYMBOLP`.
+
+This is the sixth conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-SYMBOLP` in [impl].
+-/
+def axiomBooleanpSymbolp : Term :=
+  callBooleanp (callSymbolp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `STRINGP`.
+
+This is the seventh conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-STRINGP` in [impl].
+-/
+def axiomBooleanpStringp : Term :=
+  callBooleanp (callStringp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of `CHARACTERP`.
+
+This is the eighth conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-CHARACTERP` in [impl].
+-/
+def axiomBooleanpCharacterp : Term :=
+  callBooleanp (callCharacterp varX)
+
+----------------------------------------
+
+/--
+Boolean-valuedness of less-than.
+
+This is the ninth conjunct of axiom 10 in [PDL:9.2],
+and axiom `BOOLEANP-<` in [impl].
+-/
+def axiomBooleanpLessThan : Term :=
+  callBooleanp (callLessThan varX varY)
 
 ----------------------------------------
 
@@ -1914,7 +1992,15 @@ def axiomBadAtomLeqTotal : Term :=
 Set of all the axioms expressed as terms.
 -/
 def termAxioms : Finset Term :=
-  {axiomBooleanValuedFunctions,
+  {axiomBooleanpComplexRationalp,
+   axiomBooleanpRationalp,
+   axiomBooleanpIntegerp,
+   axiomBooleanpEqual,
+   axiomBooleanpConsp,
+   axiomBooleanpSymbolp,
+   axiomBooleanpStringp,
+   axiomBooleanpCharacterp,
+   axiomBooleanpLessThan,
    axiomDisjointComplexRationalpAndRationalp,
    axiomIntegerImpliesRational,
    axiomDisjointness,
