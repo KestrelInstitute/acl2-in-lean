@@ -23,7 +23,7 @@ We formulate provability as judgments of the form `Φ ⊢ φ`,
 where `Φ` is a set of formulas and `φ` is a formula:
 `Φ` are the axioms, and `φ` is the theorem;
 note that each axiom and the theorem are
-implicitly universally quantified over its own variables.
+implicitly universally quantified over their own variables.
 We formalize these judgments via a binary predicate,
 inductively defined via inference rules.
 
