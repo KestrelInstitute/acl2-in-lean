@@ -1190,9 +1190,8 @@ def axiomLowestTerms : Term :=
 /--
 Type of `CONS`.
 
-This is axiom 45 in [PDL:9.5].
-It has no corresponding axiom in [impl],
-where this fact is built into type sets.
+This is axiom 45 in [PDL:9.5],
+and axiom `CONSP-CONS` in [impl].
 -/
 def axiomConspCons : Term :=
   callConsp (callCons varX varY)
@@ -1315,11 +1314,10 @@ def axiomCoerceInverse2 : Term :=
 /--
 Type of `COERCE` to strings.
 
-This is axiom 56 in [PDL:9.6].
-It has no corresponding axiom in [impl],
-where this fact is built into type sets.
+This is axiom 56 in [PDL:9.6],
+and axiom `STRINGP-COERCE-TO-STRING` in [impl].
 -/
-def axiomStringpCoerce : Term :=
+def axiomStringpCoerceToString : Term :=
   callStringp (callCoerce varX constString)
 
 ----------------------------------------
@@ -1406,16 +1404,24 @@ def axiomStringSymbol : Term :=
 ----------------------------------------
 
 /--
-Type of `SYMBOL-NAME` and `SYMBOL-PACKAGE-NAME`.
+Type of `SYMBOL-NAME`.
 
-This is axiom 60 in [PDL:9.7],
-while [impl] only has `STRINGP-SYMBOL-PACKAGE-NAME`,
-which corresponds to the second conjunct;
-the first conjunct is built into type sets.
+This is the first conjunct of axiom 60 in [PDL:9.7],
+and axiom `STRINGP-SYMBOL-NAME` in [impl].
 -/
-def axiomStringpSymbolNameAndPackageName : Term :=
-  Term.and [callStringp (callSymbolName varX),
-            callStringp (callSymbolPackageName varX)]
+def axiomStringpSymbolName : Term :=
+  callStringp (callSymbolName varX)
+
+----------------------------------------
+
+/--
+Type of `SYMBOL-PACKAGE-NAME`.
+
+This is the second conjunct of axiom 60 in [PDL:9.7],
+and axiom `STRINGP-SYMBOL-PACKAGE-NAME` in [impl].
+-/
+def axiomStringpSymbolPackageName : Term :=
+  callStringp (callSymbolPackageName varX)
 
 ----------------------------------------
 
@@ -2043,13 +2049,14 @@ def termAxioms : Finset Term :=
    axiomCharCodeCodeCharIsIdentity,
    axiomCoerceInverse1,
    axiomCoerceInverse2,
-   axiomStringpCoerce,
+   axiomStringpCoerceToString,
    axiomCharacterListpCoerce,
    axiomSymbolPackageNamePkgWitnessName,
    axiomSymbolNamePkgWitness,
    axiomNilSymbol,
    axiomStringSymbol,
-   axiomStringpSymbolNameAndPackageName,
+   axiomStringpSymbolName,
+   axiomStringpSymbolPackageName,
    axiomSymbolpInternInPackageOfSymbol,
    axiomInternInPackageOfSymbolSymbolName,
    axiomSymbolNameInternInPackageOfSymbol,
