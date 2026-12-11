@@ -18,9 +18,12 @@ import ACL2LogicalSemantics.Logic.Axioms
 Our formalization uses a more modular approach,
 where the provability of formulas is defined
 in the context of a set of formulas,
-which can be viewed as the (explicit and implicit) axioms in the history.
+which can be viewed as the axioms in the history.
 We formulate provability as judgments of the form `Φ ⊢ φ`,
-where `Φ` is the set of formulas and `φ` is the formula.
+where `Φ` is a set of formulas and `φ` is a formula:
+`Φ` are the axioms, and `φ` is the theorem;
+note that each axiom and the theorem are
+implicitly universally quantified over its own variables.
 We formalize these judgments via a binary predicate,
 inductively defined via inference rules.
 
