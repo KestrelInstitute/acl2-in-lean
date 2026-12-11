@@ -80,28 +80,6 @@ def acl2Sym
 ----------------------------------------
 
 /-!
-### Abbreviations for Constants
--/
-
-/-- The constant 0. -/
-abbrev constZero : Term :=
-  .const .zero
-
-/-- The constant 1. -/
-abbrev constOne : Term :=
-  .const .one
-
-/-- The constant `NIL`. -/
-abbrev constNil : Term :=
-  .const .nil
-
-/-- The constant `STRING`. -/
-abbrev constString : Term :=
-  .const .string
-
-----------------------------------------
-
-/-!
 ### Abbreviations for Variables
 
 All these abbreviations build variable symbols in the `ACL2` package,
@@ -197,6 +175,28 @@ def varPkgName : Term :=
 /-- The variable `STR` in the `ACL2` package. -/
 def varStr : Term :=
   varName "STR"
+
+----------------------------------------
+
+/-!
+### Abbreviations for Constants
+-/
+
+/-- The constant 0. -/
+abbrev constZero : Term :=
+  .const .zero
+
+/-- The constant 1. -/
+abbrev constOne : Term :=
+  .const .one
+
+/-- The constant `NIL`. -/
+abbrev constNil : Term :=
+  .const .nil
+
+/-- The constant `STRING`. -/
+abbrev constString : Term :=
+  .const .string
 
 ----------------------------------------
 
