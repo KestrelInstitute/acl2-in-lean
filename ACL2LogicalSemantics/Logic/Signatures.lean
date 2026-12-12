@@ -52,7 +52,7 @@ abbrev Sig := Finmap (fun _ : Symbol => Nat)
 --------------------------------------------------------------------------------
 
 /-!
-## Well-formedness of Terms and Formulas
+## Well-Formedness of Terms and Formulas
 -/
 
 /--
