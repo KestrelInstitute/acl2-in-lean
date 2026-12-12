@@ -476,7 +476,7 @@ and is essentially isomorphic to
 the definition of `ACL2-COUNT` in [impl]
 (except that the latter uses
 the macro `COMPLEX/COMPLEX-RATIONALP`,
-which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
+which expands to `COMPLEX-RATIONALP` outside ACL2(r)).
 -/
 def axiomAcl2CountDef : Formula :=
   .eq (callAcl2Count varX)
@@ -626,7 +626,7 @@ Boolean-valuedness of `COMPLEX-RATIONALP`.
 This is the first conjunct of axiom 10 in [PDL:9.2],
 and essentially axiom `BOOLEANP-COMPLEX/COMPLEX-RATIONALP` in [impl]
 (except that the latter uses the macro `COMPLEX/COMPLEX-RATIONALP`,
-which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
+which expands to `COMPLEX-RATIONALP` outside ACL2(r)).
 -/
 def axiomBooleanpComplexRationalp : Term :=
   callBooleanp (callComplexRationalp varX)
@@ -639,7 +639,7 @@ Boolean-valuedness of `RATIONALP`.
 This is the second conjunct of axiom 10 in [PDL:9.2],
 and essentially axiom `BOOLEANP-REAL/RATIONALP` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomBooleanpRationalp : Term :=
   callBooleanp (callRationalp varX)
@@ -971,7 +971,7 @@ and of products of positive rationals.
 This is axiom 29 in [PDL:9.4],
 and essentially axiom `POSITIVE` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomPositive : Term :=
   Term.and [callImplies (Term.and [callLessThan constZero varX,
@@ -1020,7 +1020,7 @@ Rationality of real and imaginary parts.
 This is axiom 32 in [PDL:9.4],
 and essentially axiom `COMPLEX-IMPLIES1` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomComplexImplies1 : Term :=
   Term.and [callRationalp (callRealpart varX),
@@ -1034,7 +1034,7 @@ Definition of `COMPLEX` on rationals.
 This is axiom 33 in [PDL:9.4],
 and essentially axiom `COMPLEX-DEFINITION` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomComplexDefinition : Term :=
   callImplies (Term.and [callRationalp varX,
@@ -1063,7 +1063,7 @@ This is axiom 35 in [PDL:9.4],
 and essentially axiom `NONZERO-IMAGPART` in [impl]
 (except that the latter uses
 the macro `COMPLEX/COMPLEX-RATIONALP`,
-which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
+which expands to `COMPLEX-RATIONALP` outside ACL2(r)).
 -/
 def axiomNonzeroImagpart : Term :=
   callImplies (callComplexRationalp varX)
@@ -1090,7 +1090,7 @@ Real part of `COMPLEX` on rationals.
 This is axiom 37 in [PDL:9.4],
 and essentially axiom `REALPART-COMPLEX` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomRealpartComplex : Term :=
   callImplies (Term.and [callRationalp varX,
@@ -1106,7 +1106,7 @@ Imaginary part of `COMPLEX` on rationals.
 This is axiom 38 in [PDL:9.4],
 and essentially axiom `IMAGPART-COMPLEX` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomImagpartComplex : Term :=
   callImplies (Term.and [callRationalp varX,
@@ -1123,7 +1123,7 @@ This is axiom 39 in [PDL:9.4],
 while axiom `NONNEGATIVE-PRODUCT` in [impl]
 also has the conjunct `(REAL/RATIONALP (* X X))` in the conclusion
 (and uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomNonnegativeProduct : Term :=
   callImplies (callRationalp varX)
@@ -1664,7 +1664,7 @@ Completion of less-than.
 This is axiom 75 in [PDL:9.8],
 and essentially axiom `COMPLETION-OF-<` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomCompletionOfLessThan : Term :=
   callEqual
@@ -1754,7 +1754,7 @@ Completion of `COMPLEX`.
 This is axiom 80 in [PDL:9.8],
 and essentially axiom `COMPLETION-OF-COMPLEX` in [impl]
 (except that the latter uses the macro `REAL/RATIONALP`,
-which abbreviates `RATIONALP` outside ACL2(r)).
+which expands to `RATIONALP` outside ACL2(r)).
 -/
 def axiomCompletionOfComplex : Term :=
   callEqual (callComplex varX varY)
