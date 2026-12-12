@@ -13,6 +13,7 @@ import ACL2LogicalSemantics.Logic.CommonLispSymbols
 import ACL2LogicalSemantics.Logic.Axioms
 import ACL2LogicalSemantics.Logic.Provability
 import ACL2LogicalSemantics.Logic.Signatures
+import ACL2LogicalSemantics.Logic.Histories
 
 --------------------------------------------------------------------------------
 
