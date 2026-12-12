@@ -15,7 +15,7 @@ import ACL2LogicalSemantics.Logic.Syntax
 
 A history is a finite sequence of events [PDL:2],
 with respect to which the admissibility of new events is defined.
-We start by formalizing some kinds of events and their handling,
+We start by formalizing one kind of event and its handling,
 and then we will add more kinds of events.
 -/
 
