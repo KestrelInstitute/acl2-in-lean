@@ -22,6 +22,13 @@ and we define the conditions under which terms and formulas
 are well-formed with respect to a signature.
 We also define the signature for the built-in functions
 mentioned in the axioms and inference rules.
+
+As explained in `Syntax.lean`,
+we define terms and formulas independently of histories.
+Signatures are derived from histories, as we will formalize;
+the notion of well-formedness captures
+the conformance of terms and formulas to signatures,
+which [PDL] makes part of the definition of terms and formulas.
 -/
 
 --------------------------------------------------------------------------------
