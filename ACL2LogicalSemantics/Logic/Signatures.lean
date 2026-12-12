@@ -100,11 +100,20 @@ as we will formalize.
 /--
 Initial signature.
 
-This corresponds to the initial arity table in [PDL:2],
+This consists of the functions that
+the provability predicate `IsTheorem` depends on,
+in the sense that its inference rules reference them:
+mostly via the built-in axioms,
+but also via the formulas for the induction rule.
+
+These functions correspond to
+the ones in the initial arity table in [PDL:2],
 which consists of the primitive functions in [PDL:T3]
 and of the functions defined by axioms [PDL:4].
-Our initial signature includes all the functions in [PDL:T3],
-with the same arities.
+However, they are not quite the same,
+because our axioms and inference rules
+are not quite the same as the ones in [PDL];
+they do include all the functions in [PDL:T3], with the same arities.
 
 This must be kept in sync with
 the built-in axioms and the inference rules.
