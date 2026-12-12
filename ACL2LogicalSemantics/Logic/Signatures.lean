@@ -58,26 +58,23 @@ the function is in the signature,
 the number of arguments matches the arity,
 and the arguments are recursively well-formed.
 -/
-def Term.wellFormed (t : Term) (sig : Sig) : Bool :=
+def Term.WellFormed (t : Term) (sig : Sig) : Prop :=
   match t with
-  | var _ => true
-  | const _ => true
+  | var _ => True
+  | const _ => True
   | call f args =>
-    match sig.lookup f with
-    | some n => args.length = n ∧
-                args.attach.all (fun ⟨arg, _⟩ => arg.wellFormed sig)
-    | none => false
+    sig.lookup f = some args.length ∧ ∀ arg ∈ args, arg.WellFormed sig
 
 /--
 Well-formedness of a formula with respect to a signature.
 
 A formula is well-formed iff all its terms are well-formed.
 -/
-def Formula.wellFormed (φ : Formula) (sig : Sig) : Bool :=
+def Formula.WellFormed (φ : Formula) (sig : Sig) : Prop :=
   match φ with
-  | eq lhs rhs => lhs.wellFormed sig ∧ rhs.wellFormed sig
-  | not arg => arg.wellFormed sig
-  | or arg1 arg2 => arg1.wellFormed sig ∧ arg2.wellFormed sig
+  | eq lhs rhs => lhs.WellFormed sig ∧ rhs.WellFormed sig
+  | not arg => arg.WellFormed sig
+  | or arg1 arg2 => arg1.WellFormed sig ∧ arg2.WellFormed sig
 
 --------------------------------------------------------------------------------
 
