@@ -8,6 +8,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 import Mathlib.Data.Finmap
 import ACL2LogicalSemantics.Logic.Syntax
+import ACL2LogicalSemantics.Logic.Abbreviations
 
 --------------------------------------------------------------------------------
 
@@ -86,4 +87,86 @@ def Formula.WellFormed (φ : Formula) (sig : Sig) : Prop :=
 
 --------------------------------------------------------------------------------
 
--- TODO: initial signature (for built-in functions)
+/-!
+## Initial Signature
+
+The built-in axioms and the inference rules of the ACL2 logic
+reference certain built-in functions,
+whose arities are specified in the initial signature.
+This is 'initial' because it is the one derived from the empty history,
+as we will formalize.
+-/
+
+/--
+Initial signature.
+
+This corresponds to the initial arity table in [PDL:2],
+which consists of the primitive functions in [PDL:T3]
+and of the functions defined by axioms [PDL:4].
+Our initial signature includes all the functions in [PDL:T3],
+with the same arities.
+
+This must be kept in sync with
+the built-in axioms and the inference rules.
+The functions are listed in the same order as
+the abbreviations for their calls in `Abbreviations.lean`.
+-/
+def initSig : Sig :=
+  List.toFinmap
+    [⟨acl2Sym "ACL2-COUNT", 1⟩,
+     ⟨acl2Sym "ACL2-NUMBERP", 1⟩,
+     ⟨lispSym "ATOM", 1⟩,
+     ⟨acl2Sym "BAD-ATOM", 1⟩,
+     ⟨acl2Sym "BAD-ATOM<=", 2⟩,
+     ⟨acl2Sym "BINARY-+", 2⟩,
+     ⟨acl2Sym "BINARY-*", 2⟩,
+     ⟨acl2Sym "BOOLEANP", 1⟩,
+     ⟨lispSym "CAR", 1⟩,
+     ⟨lispSym "CDR", 1⟩,
+     ⟨acl2Sym "CHARACTER-LISTP", 1⟩,
+     ⟨lispSym "CHARACTERP", 1⟩,
+     ⟨lispSym "CHAR-CODE", 1⟩,
+     ⟨acl2Sym "CODE-CHAR", 1⟩,
+     ⟨acl2Sym "COERCE", 2⟩,
+     ⟨lispSym "COMPLEX", 2⟩,
+     ⟨acl2Sym "COMPLEX-RATIONALP", 1⟩,
+     ⟨lispSym "CONS", 2⟩,
+     ⟨lispSym "CONSP", 1⟩,
+     ⟨lispSym "DENOMINATOR", 1⟩,
+     ⟨lispSym "EQUAL", 2⟩,
+     ⟨acl2Sym "FIX", 1⟩,
+     ⟨lispSym "IF", 3⟩,
+     ⟨acl2Sym "IFF", 2⟩,
+     ⟨lispSym "IMAGPART", 1⟩,
+     ⟨acl2Sym "IMPLIES", 2⟩,
+     ⟨acl2Sym "INTEGER-ABS", 1⟩,
+     ⟨lispSym "INTEGERP", 1⟩,
+     ⟨acl2Sym "INTERN-IN-PACKAGE-OF-SYMBOL", 2⟩,
+     ⟨acl2Sym "LEN", 1⟩,
+     ⟨lispSym "LENGTH", 1⟩,
+     ⟨lispSym "<", 2⟩,
+     ⟨acl2Sym "MAKE-CHARACTER-LIST", 1⟩,
+     ⟨acl2Sym "MEMBER-EQUAL", 2⟩,
+     ⟨acl2Sym "MEMBER-SYMBOL-NAME", 2⟩,
+     ⟨acl2Sym "NATP", 1⟩,
+     ⟨acl2Sym "NO-DUPLICATESP-EQUAL", 1⟩,
+     ⟨lispSym "NOT", 1⟩,
+     ⟨lispSym "NUMERATOR", 1⟩,
+     ⟨acl2Sym "O-FINP", 1⟩,
+     ⟨acl2Sym "O-FIRST-COEFF", 1⟩,
+     ⟨acl2Sym "O-FIRST-EXPT", 1⟩,
+     ⟨acl2Sym "O<", 2⟩,
+     ⟨acl2Sym "O-P", 1⟩,
+     ⟨acl2Sym "O-RST", 1⟩,
+     ⟨acl2Sym "PKG-IMPORTS", 1⟩,
+     ⟨acl2Sym "PKG-WITNESS", 1⟩,
+     ⟨acl2Sym "POSP", 1⟩,
+     ⟨lispSym "RATIONALP", 1⟩,
+     ⟨lispSym "REALPART", 1⟩,
+     ⟨lispSym "STRINGP", 1⟩,
+     ⟨acl2Sym "SYMBOL-LISTP", 1⟩,
+     ⟨lispSym "SYMBOL-NAME", 1⟩,
+     ⟨lispSym "SYMBOLP", 1⟩,
+     ⟨acl2Sym "SYMBOL-PACKAGE-NAME", 1⟩,
+     ⟨acl2Sym "UNARY--", 1⟩,
+     ⟨acl2Sym "UNARY-/", 1⟩]
