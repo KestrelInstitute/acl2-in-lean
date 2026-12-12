@@ -53,8 +53,9 @@ Histories [PDL:2].
 A history is a finite sequence of events, in chronological order.
 
 Similarly to our definition of terms and formulas,
-this definition of history does not include any requirements
-on the admissibility of events;
+this definition of history does not include
+any requirements on the admissibility of events,
+which [PDL] includes;
 these will be formalized separately.
 -/
 inductive History where
