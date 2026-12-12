@@ -39,6 +39,7 @@ We will add more events later.
 inductive Event where
   | axiom (φ : Formula)
   -- TODO: add more
+deriving DecidableEq
 
 --------------------------------------------------------------------------------
 
@@ -54,3 +55,4 @@ A history is a finite sequence of events, in chronological order.
 inductive History where
   | empty
   | extend (h : History) (e : Event)
+deriving DecidableEq
