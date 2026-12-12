@@ -51,6 +51,11 @@ deriving DecidableEq
 Histories [PDL:2].
 
 A history is a finite sequence of events, in chronological order.
+
+Similarly to our definition of terms and formulas,
+this definition of history does not include any requirements
+on the admissibility of events;
+these are formalized separately.
 -/
 inductive History where
   | empty
