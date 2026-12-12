@@ -70,7 +70,8 @@ def Term.WellFormed (t : Term) (sig : Sig) : Prop :=
   | var _ => True
   | const _ => True
   | call f args =>
-    sig.lookup f = some args.length ∧ ∀ arg ∈ args, arg.WellFormed sig
+    sig.lookup f = some args.length ∧
+    ∀ arg ∈ args, arg.WellFormed sig
 
 /--
 Well-formedness of a formula with respect to a signature.
