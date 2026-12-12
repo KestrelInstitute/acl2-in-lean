@@ -191,7 +191,9 @@ This is axiom 11 in [PDL:9.3].
 It has no corresponding function definition in [impl],
 where `ACL2-NUMBERP` is a primitive [man:primitive];
 but it has a corresponding axiom `ACL2-NUMBERP-DEFINITION` in [impl],
-which is phrased with `EQUAL` (i.e. as a term).
+which is phrased with `EQUAL` (i.e. as a term)
+and using `REAL/RATIONALP` and `COMPLEX/COMPLEX-RATIONALP`
+(which expand to `RATIONALP` and `COMPLEX-RATIONALP` outside ACL2(r)).
 
 Axiom `BOOLEANP-ACL2-NUMBERP` in [impl] should be derivable from this axiom,
 `axiomBooleanpComplexRationalp`, and `axiomBooleanpRationalp`;
@@ -622,7 +624,9 @@ def formulaAxioms : Finset Formula :=
 Boolean-valuedness of `COMPLEX-RATIONALP`.
 
 This is the first conjunct of axiom 10 in [PDL:9.2],
-and axiom `BOOLEANP-COMPLEX-RATIONALP` in [impl].
+and essentially axiom `BOOLEANP-COMPLEX/COMPLEX-RATIONALP` in [impl]
+(except that the latter uses the macro `COMPLEX/COMPLEX-RATIONALP`,
+which abbreviates `COMPLEX-RATIONALP` outside ACL2(r)).
 -/
 def axiomBooleanpComplexRationalp : Term :=
   callBooleanp (callComplexRationalp varX)
@@ -633,7 +637,9 @@ def axiomBooleanpComplexRationalp : Term :=
 Boolean-valuedness of `RATIONALP`.
 
 This is the second conjunct of axiom 10 in [PDL:9.2],
-and axiom `BOOLEANP-RATIONALP` in [impl].
+and essentially axiom `BOOLEANP-REAL/RATIONALP` in [impl]
+(except that the latter uses the macro `REAL/RATIONALP`,
+which abbreviates `RATIONALP` outside ACL2(r)).
 -/
 def axiomBooleanpRationalp : Term :=
   callBooleanp (callRationalp varX)
