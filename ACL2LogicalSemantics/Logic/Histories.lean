@@ -51,4 +51,6 @@ Histories [PDL:2].
 
 A history is a finite sequence of events, in chronological order.
 -/
-abbrev History := List Event
+inductive History where
+  | empty
+  | extend (h : History) (e : Event)
