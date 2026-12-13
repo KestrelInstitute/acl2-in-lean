@@ -8,6 +8,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 import Mathlib.Data.Finmap
 import ACL2LogicalSemantics.Logic.Syntax
+import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.Abbreviations
 
 --------------------------------------------------------------------------------
@@ -56,6 +57,8 @@ abbrev Sig := Finmap (fun _ : Symbol => Nat)
 ## Well-Formedness of Terms and Formulas
 -/
 
+----------------------------------------
+
 /--
 Well-formedness of a term with respect to a signature.
 
@@ -84,6 +87,59 @@ def Formula.WellFormed (φ : Formula) (sig : Sig) : Prop :=
   | eq lhs rhs => lhs.WellFormed sig ∧ rhs.WellFormed sig
   | not arg => arg.WellFormed sig
   | or arg1 arg2 => arg1.WellFormed sig ∧ arg2.WellFormed sig
+
+----------------------------------------
+
+/-- A variable is well-formed. -/
+@[simp]
+theorem Term.wellFormed_var (var : Symbol) (sig : Sig) :
+    (Term.var var).WellFormed sig := by simp [Term.WellFormed]
+
+/-- A constant is well-formed. -/
+@[simp]
+theorem Term.wellFormed_const (const : Const) (sig : Sig) :
+    (Term.const const).WellFormed sig := by simp [Term.WellFormed]
+
+/-- Well-formedness of an equality. -/
+@[simp]
+theorem Formula.wellFormed_eq (lhs rhs : Term) (sig : Sig) :
+    (Formula.eq lhs rhs).WellFormed sig ↔
+    lhs.WellFormed sig ∧ rhs.WellFormed sig :=
+  Iff.rfl
+
+/-- Well-formedness of a negation. -/
+@[simp]
+theorem Formula.wellFormed_not (arg : Formula) (sig : Sig) :
+    (Formula.not arg).WellFormed sig ↔ arg.WellFormed sig :=
+  Iff.rfl
+
+/-- Well-formedness of a disjunction. -/
+@[simp]
+theorem Formula.wellFormed_or (arg1 arg2 : Formula) (sig : Sig) :
+    (Formula.or arg1 arg2).WellFormed sig ↔
+    arg1.WellFormed sig ∧ arg2.WellFormed sig :=
+  Iff.rfl
+
+/--
+Substitution preserves well-formedness,
+if the substitution maps variables to well-formed terms.
+-/
+theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
+    (ht : t.WellFormed sig)
+    (hσ : ∀ f t', σ.lookup f = some t' → t'.WellFormed sig) :
+    (t.subst σ).WellFormed sig := by
+  induction t using Term.WellFormed.induct with
+  | case1 v =>
+    simp only [Term.subst]
+    split
+    · next t' h => exact hσ v t' h
+    · simp
+  | case2 c => simp [Term.subst]
+  | case3 f args ih =>
+    simp only [Term.WellFormed] at ht
+    simp only [Term.subst, Term.WellFormed, List.length_map, List.mem_map,
+               forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    exact ⟨ht.1, fun arg harg => ih arg harg (ht.2 arg harg)⟩
 
 --------------------------------------------------------------------------------
 
