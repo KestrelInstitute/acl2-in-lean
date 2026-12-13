@@ -13,13 +13,18 @@ import ACL2LogicalSemantics.Logic.AbbreviationsWellFormed
 --------------------------------------------------------------------------------
 
 /-!
-# Well-Formedness and Provability in the ACL2 Logic
+# Well-Formedness of the Induction Formulas of the ACL2 Logic
 
 We prove that the formulas for the induction rule of inference
 are well-formed with respect to the initial signature,
 if the terms from which they are built are well-formed,
 and the substitutions from which they are built
 map variables to well-formed terms.
+
+The formulas without substitutions are well-formed iff their terms are.
+For the formulas with substitutions, only one direction holds,
+because a substitution may map to an ill-formed term
+a variable that does not occur in the term to which it is applied.
 -/
 
 --------------------------------------------------------------------------------
@@ -27,15 +32,6 @@ map variables to well-formed terms.
 namespace ACL2.Logic
 
 --------------------------------------------------------------------------------
-
-/-!
-## Well-Formedness of the Formulas for Induction
-
-The formulas without substitutions are well-formed iff their terms are.
-For the formulas with substitutions, only one direction holds,
-because a substitution may map to an ill-formed term
-a variable that does not occur in the term to which it is applied.
--/
 
 /-- Well-formedness of the formula for the base case of induction. -/
 @[simp]
