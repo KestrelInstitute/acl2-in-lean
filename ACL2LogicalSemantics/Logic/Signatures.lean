@@ -266,3 +266,78 @@ def initSig : Sig :=
      ⟨acl2Sym "SYMBOL-PACKAGE-NAME", 1⟩,
      ⟨acl2Sym "UNARY--", 1⟩,
      ⟨acl2Sym "UNARY-/", 1⟩]
+
+-- The decidability instance for the conjunction below
+-- exceeds the default size limit for instances.
+set_option synthInstance.maxSize 1024 in
+/--
+Arities of the built-in functions in the initial signature.
+
+Each conjunct corresponds to an entry in the definition of `initSig`.
+The theorem is proved by evaluation in Lean's kernel,
+after turning the lookups in the finite map
+into lookups in the list from which the finite map is built.
+The lookups are in a single theorem, instead of one theorem each,
+so that they are evaluated together, which is faster.
+-/
+@[simp]
+theorem lookup_initSig :
+    initSig.lookup (acl2Sym "ACL2-COUNT") = some 1 ∧
+    initSig.lookup (acl2Sym "ACL2-NUMBERP") = some 1 ∧
+    initSig.lookup (lispSym "ATOM") = some 1 ∧
+    initSig.lookup (acl2Sym "BAD-ATOM") = some 1 ∧
+    initSig.lookup (acl2Sym "BAD-ATOM<=") = some 2 ∧
+    initSig.lookup (acl2Sym "BINARY-+") = some 2 ∧
+    initSig.lookup (acl2Sym "BINARY-*") = some 2 ∧
+    initSig.lookup (acl2Sym "BOOLEANP") = some 1 ∧
+    initSig.lookup (lispSym "CAR") = some 1 ∧
+    initSig.lookup (lispSym "CDR") = some 1 ∧
+    initSig.lookup (acl2Sym "CHARACTER-LISTP") = some 1 ∧
+    initSig.lookup (lispSym "CHARACTERP") = some 1 ∧
+    initSig.lookup (lispSym "CHAR-CODE") = some 1 ∧
+    initSig.lookup (acl2Sym "CODE-CHAR") = some 1 ∧
+    initSig.lookup (acl2Sym "COERCE") = some 2 ∧
+    initSig.lookup (lispSym "COMPLEX") = some 2 ∧
+    initSig.lookup (acl2Sym "COMPLEX-RATIONALP") = some 1 ∧
+    initSig.lookup (lispSym "CONS") = some 2 ∧
+    initSig.lookup (lispSym "CONSP") = some 1 ∧
+    initSig.lookup (lispSym "DENOMINATOR") = some 1 ∧
+    initSig.lookup (lispSym "EQUAL") = some 2 ∧
+    initSig.lookup (acl2Sym "FIX") = some 1 ∧
+    initSig.lookup (lispSym "IF") = some 3 ∧
+    initSig.lookup (acl2Sym "IFF") = some 2 ∧
+    initSig.lookup (lispSym "IMAGPART") = some 1 ∧
+    initSig.lookup (acl2Sym "IMPLIES") = some 2 ∧
+    initSig.lookup (acl2Sym "INTEGER-ABS") = some 1 ∧
+    initSig.lookup (lispSym "INTEGERP") = some 1 ∧
+    initSig.lookup (acl2Sym "INTERN-IN-PACKAGE-OF-SYMBOL") = some 2 ∧
+    initSig.lookup (acl2Sym "LEN") = some 1 ∧
+    initSig.lookup (lispSym "LENGTH") = some 1 ∧
+    initSig.lookup (lispSym "<") = some 2 ∧
+    initSig.lookup (acl2Sym "MAKE-CHARACTER-LIST") = some 1 ∧
+    initSig.lookup (acl2Sym "MEMBER-EQUAL") = some 2 ∧
+    initSig.lookup (acl2Sym "MEMBER-SYMBOL-NAME") = some 2 ∧
+    initSig.lookup (acl2Sym "NATP") = some 1 ∧
+    initSig.lookup (acl2Sym "NO-DUPLICATESP-EQUAL") = some 1 ∧
+    initSig.lookup (lispSym "NOT") = some 1 ∧
+    initSig.lookup (lispSym "NUMERATOR") = some 1 ∧
+    initSig.lookup (acl2Sym "O-FINP") = some 1 ∧
+    initSig.lookup (acl2Sym "O-FIRST-COEFF") = some 1 ∧
+    initSig.lookup (acl2Sym "O-FIRST-EXPT") = some 1 ∧
+    initSig.lookup (acl2Sym "O<") = some 2 ∧
+    initSig.lookup (acl2Sym "O-P") = some 1 ∧
+    initSig.lookup (acl2Sym "O-RST") = some 1 ∧
+    initSig.lookup (acl2Sym "PKG-IMPORTS") = some 1 ∧
+    initSig.lookup (acl2Sym "PKG-WITNESS") = some 1 ∧
+    initSig.lookup (acl2Sym "POSP") = some 1 ∧
+    initSig.lookup (lispSym "RATIONALP") = some 1 ∧
+    initSig.lookup (lispSym "REALPART") = some 1 ∧
+    initSig.lookup (lispSym "STRINGP") = some 1 ∧
+    initSig.lookup (acl2Sym "SYMBOL-LISTP") = some 1 ∧
+    initSig.lookup (lispSym "SYMBOL-NAME") = some 1 ∧
+    initSig.lookup (lispSym "SYMBOLP") = some 1 ∧
+    initSig.lookup (acl2Sym "SYMBOL-PACKAGE-NAME") = some 1 ∧
+    initSig.lookup (acl2Sym "UNARY--") = some 1 ∧
+    initSig.lookup (acl2Sym "UNARY-/") = some 1 := by
+  simp only [initSig, Finmap.dlookup_list_toFinmap]
+  decide +kernel
