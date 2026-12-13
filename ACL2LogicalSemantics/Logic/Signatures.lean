@@ -141,6 +141,37 @@ theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
                forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     exact ⟨ht.1, fun arg harg => ih arg harg (ht.2 arg harg)⟩
 
+/--
+Monotonicity of the well-formedness of terms with respect to signatures.
+
+A well-formed term remains well-formed when the signature is extended:
+if the entries of `sig1` are also entries of `sig2`,
+every term that is well-formed in `sig1` is also well-formed in `sig2`.
+-/
+theorem Term.WellFormed.mono {t : Term} {sig1 sig2 : Sig}
+    (hsub : sig1.entries ⊆ sig2.entries) (h : t.WellFormed sig1) :
+    t.WellFormed sig2 := by
+  induction t using Term.WellFormed.induct with
+  | case1 v => simp
+  | case2 c => simp
+  | case3 f args ih =>
+    simp only [Term.WellFormed, Finmap.lookup_eq_some_iff] at h ⊢
+    exact ⟨hsub h.1, fun arg harg => ih arg harg (h.2 arg harg)⟩
+
+/--
+Monotonicity of the well-formedness of formulas with respect to signatures.
+
+A well-formed formula remains well-formed when the signature is extended,
+in the same sense as for terms.
+-/
+theorem Formula.WellFormed.mono {φ : Formula} {sig1 sig2 : Sig}
+    (hsub : sig1.entries ⊆ sig2.entries) (h : φ.WellFormed sig1) :
+    φ.WellFormed sig2 := by
+  induction φ with
+  | eq lhs rhs => exact ⟨h.1.mono hsub, h.2.mono hsub⟩
+  | not arg ih => exact ih h
+  | or arg1 arg2 ih1 ih2 => exact ⟨ih1 h.1, ih2 h.2⟩
+
 --------------------------------------------------------------------------------
 
 /-!
