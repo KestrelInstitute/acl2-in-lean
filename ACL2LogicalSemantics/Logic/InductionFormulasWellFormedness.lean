@@ -25,6 +25,10 @@ The formulas without substitutions are well-formed iff their terms are.
 For the formulas with substitutions, only one direction holds,
 because a substitution may map to an ill-formed term
 a variable that does not occur in the term to which it is applied.
+
+We also prove that, in every signature,
+if the formula for the base case is well-formed,
+so is the term that the induction rule derives.
 -/
 
 --------------------------------------------------------------------------------
@@ -39,6 +43,23 @@ theorem Formula.wellFormed_inductionBase (p : Term) (qs : List Term) :
     (inductionBase p qs).WellFormed initSig ↔
     p.WellFormed initSig ∧ ∀ q ∈ qs, q.WellFormed initSig := by
   simp [inductionBase, and_comm]
+
+/--
+If the formula for the base case of induction is well-formed,
+so is the term `p` that the induction rule derives.
+
+This holds for every signature,
+because `p` is an argument of a function call in the formula.
+-/
+theorem Term.wellFormed_of_wellFormed_inductionBase
+    {p : Term} {qs : List Term} {sig : Sig}
+    (h : (inductionBase p qs).WellFormed sig) :
+    p.WellFormed sig := by
+  simp only [inductionBase,
+             callImplies,
+             Formula.wellFormed_neq,
+             Term.WellFormed] at h
+  exact h.1.2 p (by simp)
 
 /--
 The formula for an induction step is well-formed
