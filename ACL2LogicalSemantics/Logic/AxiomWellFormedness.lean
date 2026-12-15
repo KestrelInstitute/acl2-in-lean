@@ -8,7 +8,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 import ACL2LogicalSemantics.Logic.Axioms
 import ACL2LogicalSemantics.Logic.Signatures
-import ACL2LogicalSemantics.Logic.AbbreviationsWellFormed
+import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
 
 --------------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ with respect to the initial signature.
 The axioms are built using abbreviations in `Abbreviations.lean`.
 Thus, the proofs unfold the axioms,
 and then use the theorems about the well-formedness of the abbreviations
-in `AbbreviationsWellFormed.lean`.
+in `AbbreviationsWellFormedness.lean`.
 The proofs do not expand the abbreviations into the logic syntax;
 in particular, they do not expand
 the list of quoted symbols in `axiomAcl2Package`.
