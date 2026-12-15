@@ -16,6 +16,7 @@ import ACL2LogicalSemantics.Logic.Signatures
 import ACL2LogicalSemantics.Logic.AbbreviationsWellFormed
 import ACL2LogicalSemantics.Logic.AxiomWellFormedness
 import ACL2LogicalSemantics.Logic.InductionFormulasWellFormedness
+import ACL2LogicalSemantics.Logic.ProvabilityWellFormedness
 import ACL2LogicalSemantics.Logic.Histories
 
 --------------------------------------------------------------------------------
