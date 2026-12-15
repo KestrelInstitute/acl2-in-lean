@@ -9,7 +9,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 import ACL2LogicalSemantics.Logic.Provability
 import ACL2LogicalSemantics.Logic.Signatures
 import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
-import ACL2LogicalSemantics.Logic.AxiomWellFormedness
+import ACL2LogicalSemantics.Logic.AxiomsWellFormedness
 
 --------------------------------------------------------------------------------
 
