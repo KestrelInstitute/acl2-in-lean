@@ -66,21 +66,6 @@ theorem Formula.wellFormed_axiomSchemaEqualityForFunctions
 
 /-!
 ## Well-Formedness of the Induction Formulas
-
-We prove that the formulas for the induction rule of inference
-are well-formed with respect to the initial signature,
-if the terms from which they are built are well-formed,
-and the substitutions from which they are built
-map variables to well-formed terms.
-
-The formulas without substitutions are well-formed iff their terms are.
-For the formulas with substitutions, only one direction holds,
-because a substitution may map to an ill-formed term
-a variable that does not occur in the term to which it is applied.
-
-We also prove that, in every signature,
-if the formula for the base case is well-formed,
-so is the term that the induction rule derives.
 -/
 
 /-- Well-formedness of the formula for the base case of induction. -/
@@ -111,6 +96,10 @@ theorem Term.wellFormed_of_wellFormed_inductionBase
 The formula for an induction step is well-formed
 if its terms are well-formed
 and its substitutions map variables to well-formed terms.
+
+The converse does not hold,
+because a substitution may map to an ill-formed term
+a variable that does not occur in the term to which it is applied.
 -/
 theorem Formula.wellFormed_inductionStep {p q : Term} {σs : List Subst}
     (hp : p.WellFormed initSig) (hq : q.WellFormed initSig)
@@ -156,6 +145,10 @@ theorem Formula.wellFormed_inductionOrdinal (m : Term) :
 The formula for a measure condition of induction is well-formed
 if its terms are well-formed
 and its substitution maps variables to well-formed terms.
+
+The converse does not hold,
+because the substitution may map to an ill-formed term
+a variable that does not occur in the term to which it is applied.
 -/
 theorem Formula.wellFormed_inductionMeasure {m q : Term} {σ : Subst}
     (hm : m.WellFormed initSig)
