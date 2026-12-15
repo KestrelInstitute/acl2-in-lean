@@ -121,12 +121,12 @@ theorem Formula.wellFormed_or (arg1 arg2 : Formula) (sig : Sig) :
   Iff.rfl
 
 /--
-Substitution preserves well-formedness,
+Substitution preserves the well-formedness of terms,
 if the substitution maps variables to well-formed terms.
 -/
 theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
     (ht : t.WellFormed sig)
-    (hσ : ∀ f t', σ.lookup f = some t' → t'.WellFormed sig) :
+    (hσ : ∀ v t', σ.lookup v = some t' → t'.WellFormed sig) :
     (t.subst σ).WellFormed sig := by
   induction t using Term.WellFormed.induct with
   | case1 v =>
@@ -140,6 +140,19 @@ theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
     simp only [Term.subst, Term.WellFormed, List.length_map, List.mem_map,
                forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     exact ⟨ht.1, fun arg harg => ih arg harg (ht.2 arg harg)⟩
+
+/--
+Substitution preserves the well-formedness of formulas,
+if the substitution maps variables to well-formed terms.
+-/
+theorem Formula.WellFormed.subst {φ : Formula} {sig : Sig} {σ : Subst}
+    (hφ : φ.WellFormed sig)
+    (hσ : ∀ v t, σ.lookup v = some t → t.WellFormed sig) :
+    (φ.subst σ).WellFormed sig := by
+  induction φ with
+  | eq lhs rhs => exact ⟨hφ.1.subst hσ, hφ.2.subst hσ⟩
+  | not arg ih => exact ih hφ
+  | or arg1 arg2 ih1 ih2 => exact ⟨ih1 hφ.1, ih2 hφ.2⟩
 
 /--
 Monotonicity of the well-formedness of terms with respect to signatures.
