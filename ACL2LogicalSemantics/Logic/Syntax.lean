@@ -90,7 +90,7 @@ that plays the role of the other constants in [PDL:T2].
 We represent these constants directly, without the preceding quote,
 because it is unnecessary in this context.
 -/
-inductive Const where
+inductive Constant where
   | zero
   | one
   | nil
@@ -113,7 +113,7 @@ untranslated terms and translated terms [man:term].
 -/
 inductive Term where
   | var (name : Symbol)
-  | const (const : Const)
+  | const (const : Constant)
   | call (func : Symbol) (args : List Term)
 
 mutual

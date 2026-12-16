@@ -97,7 +97,7 @@ theorem Term.wellFormed_var (var : Symbol) (sig : Sig) :
 
 /-- A constant is well-formed. -/
 @[simp]
-theorem Term.wellFormed_const (const : Const) (sig : Sig) :
+theorem Term.wellFormed_const (const : Constant) (sig : Sig) :
     (Term.const const).WellFormed sig := by simp [Term.WellFormed]
 
 /-- Well-formedness of an equality. -/
