@@ -57,7 +57,7 @@ For now this just returns the same signature,
 because the only kind of event that we model is the addition of an axiom,
 which does not extend the signature.
 -/
-def Event.extendSig (e : Event) (sig : Sig) : Option Sig :=
+def Event.extendSignature (e : Event) (sig : Sig) : Option Sig :=
   match e with
   | Event.axiom _ => some sig
   -- TODO: handle more events
@@ -93,4 +93,4 @@ Each event may extend the signature.
 def History.signature (hist : History) : Option Sig :=
   match hist with
   | empty => some initSig
-  | extend previous next => previous.signature.bind next.extendSig
+  | extend previous next => previous.signature.bind next.extendSignature
