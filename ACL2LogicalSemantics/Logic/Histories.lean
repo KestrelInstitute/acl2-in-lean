@@ -59,7 +59,7 @@ which does not extend the signature.
 -/
 def Event.extendSignature (e : Event) (sig : Sig) : Option Sig :=
   match e with
-  | Event.axiom _ => some sig
+  | .axiom _ => some sig
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ these will be formalized separately.
 -/
 inductive History where
   | empty
-  | extend (previous : History) (next : Event)
+  | extend (hist : History) (event : Event)
 deriving DecidableEq
 
 /--
@@ -93,4 +93,4 @@ Each event may extend the signature.
 def History.signature (hist : History) : Option Sig :=
   match hist with
   | empty => some initSig
-  | extend previous next => previous.signature.bind next.extendSignature
+  | extend hist event => hist.signature.bind event.extendSignature
