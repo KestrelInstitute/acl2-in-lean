@@ -93,7 +93,4 @@ Each event may extend the signature.
 def History.signature (hist : History) : Option Sig :=
   match hist with
   | empty => some initSig
-  | extend previous next =>
-      match previous.signature with
-      | some sig => next.extendSig sig
-      | none => none
+  | extend previous next => previous.signature.bind next.extendSig
