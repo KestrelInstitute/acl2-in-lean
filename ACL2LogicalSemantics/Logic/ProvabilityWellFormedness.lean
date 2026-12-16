@@ -101,7 +101,7 @@ The converse does not hold,
 because a substitution may map to an ill-formed term
 a variable that does not occur in the term to which it is applied.
 -/
-theorem Formula.wellFormed_inductionStep {p q : Term} {σs : List Subst}
+theorem Formula.wellFormed_inductionStep {p q : Term} {σs : List Substitution}
     (hp : p.WellFormed initSig) (hq : q.WellFormed initSig)
     (hσs : ∀ σ ∈ σs, ∀ v t, σ.lookup v = some t → t.WellFormed initSig) :
     (inductionStep p q σs).WellFormed initSig := by
@@ -119,7 +119,7 @@ and their substitutions map variables to well-formed terms.
 theorem Formula.wellFormed_of_mem_inductionSteps
     {p : Term}
     {qs : List Term}
-    {σss : List (List Subst)}
+    {σss : List (List Substitution)}
     {lenProof : qs.length = σss.length}
     {φ : Formula}
     (hp : p.WellFormed initSig)
@@ -150,7 +150,7 @@ The converse does not hold,
 because the substitution may map to an ill-formed term
 a variable that does not occur in the term to which it is applied.
 -/
-theorem Formula.wellFormed_inductionMeasure {m q : Term} {σ : Subst}
+theorem Formula.wellFormed_inductionMeasure {m q : Term} {σ : Substitution}
     (hm : m.WellFormed initSig)
     (hq : q.WellFormed initSig)
     (hσ : ∀ v t, σ.lookup v = some t → t.WellFormed initSig) :
@@ -165,7 +165,7 @@ and their substitutions map variables to well-formed terms.
 theorem Formula.wellFormed_of_mem_inductionMeasures
     {m : Term}
     {qs : List Term}
-    {σss : List (List Subst)}
+    {σss : List (List Substitution)}
     {lenProof : qs.length = σss.length}
     {φ : Formula}
     (hm : m.WellFormed initSig)
@@ -246,15 +246,15 @@ inductive IsTheoremIn (sig : Sig) (axioms : Finset Formula)
     IsTheoremIn sig axioms (.or φ1 φ2) →
     IsTheoremIn sig axioms (.or (.not φ1) φ3) →
     IsTheoremIn sig axioms (.or φ2 φ3)
-  | instantiation (φ : Formula) (σ : Subst) :
+  | instantiation (φ : Formula) (σ : Substitution) :
     (∀ v t, σ.lookup v = some t → t.WellFormed sig) →
     IsTheoremIn sig axioms φ →
     IsTheoremIn sig axioms (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
     sig.lookup f = some n →
     IsTheoremIn sig axioms (axiomSchemaEqualityForFunctions f n)
-  | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
-              (lenProof : qs.length = σss.length := by simp) :
+  | induction (p : Term) (qs : List Term) (σss : List (List Substitution))
+              (m : Term) (lenProof : qs.length = σss.length := by simp) :
     IsTheoremIn sig axioms (inductionBase p qs) →
     (∀ φ ∈ inductionSteps p qs σss lenProof, IsTheoremIn sig axioms φ) →
     IsTheoremIn sig axioms (inductionOrdinal m) →

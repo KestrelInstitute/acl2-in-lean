@@ -88,7 +88,7 @@ the induction rule of inference [PDL:11].
 
 Here `σs` is the list of substitutions `σᵢ,₁, ..., σᵢ,ₕᵢ` in [PDL:11].
 -/
-def inductionStep (p : Term) (q : Term) (σs : List Subst) : Formula :=
+def inductionStep (p : Term) (q : Term) (σs : List Substitution) : Formula :=
   .neq (callImplies (Term.and (q :: (σs.map (p.subst ·)))) p) constNil
 
 /--
@@ -97,7 +97,7 @@ Formulas for the induction steps of the induction rule of inference [PDL:11].
 Here `σss` is the list of lists of substitutions
 `σ₁,₁, ..., σ₁,ₕ₁; ...; σₖ,₁, ..., σₖ,ₕₖ` in [PDL:11].
 -/
-def inductionSteps (p : Term) (qs : List Term) (σss : List (List Subst))
+def inductionSteps (p : Term) (qs : List Term) (σss : List (List Substitution))
                    (_lenProof : qs.length = σss.length := by simp)
                    : List Formula :=
   List.zipWith (λ q σs => inductionStep p q σs) qs σss
@@ -121,7 +121,7 @@ Here `σ` is the substitution `σᵢ,ⱼ` in [PDL:11].
 but it is `o<` [man:o<] in [impl],
 which has evolved since [PDL].
 -/
-def inductionMeasure (m : Term) (q : Term) (σ : Subst) : Formula :=
+def inductionMeasure (m : Term) (q : Term) (σ : Substitution) : Formula :=
   .neq (callImplies q (callOLessThan (m.subst σ) m)) constNil
 
 /--
@@ -130,7 +130,8 @@ Formulas for the measure conditions of the induction rule of inference [PDL:11].
 Here `σss` is the list of lists of substitutions
 `σ₁,₁, ..., σ₁,ₕ₁; ...; σₖ,₁, ..., σₖ,ₕₖ` in [PDL:11].
 -/
-def inductionMeasures (m : Term) (qs : List Term) (σss : List (List Subst))
+def inductionMeasures (m : Term) (qs : List Term)
+                      (σss : List (List Substitution))
                       (_lenProof : qs.length = σss.length := by simp)
                       : List Formula :=
   List.flatten (List.zipWith (λ q σs => σs.map (inductionMeasure m q)) qs σss)
@@ -196,13 +197,13 @@ inductive IsTheorem (axioms : Finset Formula) : Formula → Prop where
     IsTheorem axioms (.or φ1 φ2) →
     IsTheorem axioms (.or (.not φ1) φ3) →
     IsTheorem axioms (.or φ2 φ3)
-  | instantiation (φ : Formula) (σ : Subst) :
+  | instantiation (φ : Formula) (σ : Substitution) :
     IsTheorem axioms φ →
     IsTheorem axioms (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :
     IsTheorem axioms (axiomSchemaEqualityForFunctions f n)
-  | induction (p : Term) (qs : List Term) (σss : List (List Subst)) (m : Term)
-              (lenProof : qs.length = σss.length := by simp) :
+  | induction (p : Term) (qs : List Term) (σss : List (List Substitution))
+              (m : Term) (lenProof : qs.length = σss.length := by simp) :
     IsTheorem axioms (inductionBase p qs) →
     (∀ φ ∈ inductionSteps p qs σss lenProof, IsTheorem axioms φ) →
     IsTheorem axioms (inductionOrdinal m) →

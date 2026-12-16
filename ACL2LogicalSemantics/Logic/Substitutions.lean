@@ -35,7 +35,7 @@ These are defined in [PDL:4] as
 finite sets of pairs with unique first components.
 So we use finite maps from symbols to terms.
 -/
-abbrev Subst := Finmap (fun _ : Symbol => Term)
+abbrev Substitution := Finmap (fun _ : Symbol => Term)
 
 --------------------------------------------------------------------------------
 
@@ -44,7 +44,7 @@ abbrev Subst := Finmap (fun _ : Symbol => Term)
 -/
 
 /-- Apply a substitution to a term [PDL:4]. -/
-def Term.subst (t : Term) (σ : Subst) : Term :=
+def Term.subst (t : Term) (σ : Substitution) : Term :=
   match t with
   | var v => match σ.lookup v with
               | some t' => t'
@@ -53,7 +53,7 @@ def Term.subst (t : Term) (σ : Subst) : Term :=
   | call f args => call f (args.map (fun t => Term.subst t σ))
 
 /-- Apply a substitution to a formula [PDL:4]. -/
-def Formula.subst (φ : Formula) (σ : Subst) : Formula :=
+def Formula.subst (φ : Formula) (σ : Substitution) : Formula :=
   match φ with
   | eq lhs rhs => eq (Term.subst lhs σ) (Term.subst rhs σ)
   | not arg => not (Formula.subst arg σ)

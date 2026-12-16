@@ -124,7 +124,7 @@ theorem Formula.wellFormed_or (arg1 arg2 : Formula) (sig : Sig) :
 Substitution preserves the well-formedness of terms,
 if the substitution maps variables to well-formed terms.
 -/
-theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
+theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Substitution}
     (ht : t.WellFormed sig)
     (hσ : ∀ v t', σ.lookup v = some t' → t'.WellFormed sig) :
     (t.subst σ).WellFormed sig := by
@@ -145,7 +145,7 @@ theorem Term.WellFormed.subst {t : Term} {sig : Sig} {σ : Subst}
 Substitution preserves the well-formedness of formulas,
 if the substitution maps variables to well-formed terms.
 -/
-theorem Formula.WellFormed.subst {φ : Formula} {sig : Sig} {σ : Subst}
+theorem Formula.WellFormed.subst {φ : Formula} {sig : Sig} {σ : Substitution}
     (hφ : φ.WellFormed sig)
     (hσ : ∀ v t, σ.lookup v = some t → t.WellFormed sig) :
     (φ.subst σ).WellFormed sig := by
