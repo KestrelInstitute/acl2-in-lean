@@ -27,7 +27,7 @@ mentioned in the axioms and inference rules.
 
 As explained in `Syntax.lean`,
 we define terms and formulas independently of histories.
-Signatures are derived from histories, as we will formalize;
+Signatures are derived from histories, as formalized in `Histories.lean`;
 the notion of well-formedness captures
 the conformance of terms and formulas to signatures,
 which [PDL] makes part of the definition of terms and formulas.
@@ -194,7 +194,7 @@ The built-in axioms and the inference rules of the ACL2 logic
 reference certain built-in functions,
 whose arities are specified in the initial signature.
 This is 'initial' because it is the one derived from the empty history,
-as we will formalize.
+as formalized in `Histories.lean`.
 -/
 
 /--
