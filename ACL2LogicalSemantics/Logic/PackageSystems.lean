@@ -6,6 +6,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
+import Mathlib.Data.List.Sort
 import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
@@ -273,73 +274,25 @@ def initialPackageSystem : PackageSystem :=
 ----------------------------------------
 
 /--
-Number denoted by a list of bytes, in base 256.
-
-We only use this to prove that lists of bytes are distinct,
-via numbers, with which Lean's kernel calculates efficiently.
--/
-def bytesToNat (bytes : List UInt8) : Nat :=
-  bytes.foldl (fun acc b => acc * 256 + b.toNat) 0
-
-/--
-Check that the numbers in a list are distinct,
-and distinct from the numbers already seen,
-which are recorded as the bits set in the first argument.
-
-The number of steps of this check is linear in the length of the list,
-unlike a pairwise comparison of the elements of the list.
--/
-def nodupFrom (seen : Nat) : List Nat → Bool
-  | [] => true
-  | k :: ks => !seen.testBit k && nodupFrom (seen ||| 1 <<< k) ks
-
-/--
-If the check `nodupFrom` succeeds,
-the numbers in the list are distinct, and none of them was already seen.
--/
-theorem nodup_of_nodupFrom {seen : Nat} {ks : List Nat}
-    (h : nodupFrom seen ks = true) :
-    ks.Nodup ∧ ∀ k ∈ ks, seen.testBit k = false := by
-  induction ks generalizing seen with
-  | nil => simp
-  | cons k ks ih =>
-    simp only [nodupFrom, Bool.and_eq_true, Bool.not_eq_true'] at h
-    obtain ⟨hnodup, hbits⟩ := ih h.2
-    refine ⟨List.nodup_cons.mpr ⟨fun hmem => ?_, hnodup⟩, ?_⟩
-    · have := hbits k hmem
-      simp [Nat.testBit_or, Nat.one_shiftLeft] at this
-    · intro x hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact h.1
-      · have := hbits x hx
-        simp only [Nat.testBit_or, Bool.or_eq_false_iff] at this
-        exact this.1
-
-----------------------------------------
-
-/--
 No two imports of the `ACL2` package have the same name.
 
 The proof is by evaluation in Lean's kernel.
 A pairwise comparison of the 973 names takes about a minute there.
-So we turn each name into a number with `bytesToNat`,
-we reduce the numbers modulo 49485,
-and we check that the results are distinct with `nodupFrom`,
-which takes about two seconds;
-distinct results imply distinct names.
-The modulus keeps small the numbers whose bits record the results:
-we found it by search, as the smallest one that keeps the results distinct.
-The proof does not rely on how we found it,
-because a modulus that did not keep the results distinct
-would make the check fail.
+So we sort the names with insertion sort,
+we check that the sorted list is strictly increasing,
+and we transfer the absence of duplicates to the original list,
+of which the sorted list is a permutation.
+This takes a few seconds:
+insertion sort is quadratic in general,
+but the names are almost in order.
 -/
 theorem nodup_map_name_imports_acl2Package :
     (acl2Package.imports.map (·.name)).Nodup := by
-  have h : nodupFrom 0
-      (((acl2Package.imports.map (·.name)).map bytesToNat).map
-        (· % 49485)) = true := by
+  have h : ((acl2Package.imports.map (·.name)).insertionSort
+      (· ≤ ·)).IsChain (· < ·) := by
     decide +kernel
-  exact ((nodup_of_nodupFrom h).1.of_map _).of_map _
+  have hp := List.isChain_iff_pairwise.mp h
+  exact (List.perm_insertionSort _ _).nodup_iff.mp hp.nodup
 
 /--
 The initial package system is valid.
