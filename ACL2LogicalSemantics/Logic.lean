@@ -14,9 +14,9 @@ import ACL2LogicalSemantics.Logic.Axioms
 import ACL2LogicalSemantics.Logic.Provability
 import ACL2LogicalSemantics.Logic.PackageSystems
 import ACL2LogicalSemantics.Logic.ArityTables
-import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
-import ACL2LogicalSemantics.Logic.AxiomsWellFormedness
-import ACL2LogicalSemantics.Logic.ProvabilityWellFormedness
+import ACL2LogicalSemantics.Logic.AbbreviationsValidArities
+import ACL2LogicalSemantics.Logic.AxiomsValidArities
+import ACL2LogicalSemantics.Logic.ProvabilityValidArities
 import ACL2LogicalSemantics.Logic.Histories
 
 --------------------------------------------------------------------------------
