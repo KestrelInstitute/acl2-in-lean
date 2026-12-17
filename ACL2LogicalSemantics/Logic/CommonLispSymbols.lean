@@ -6,6 +6,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
+import Mathlib.Data.List.Sort
 import Mathlib.Data.String.Defs
 import ACL2LogicalSemantics.Logic.Syntax
 
@@ -17,6 +18,7 @@ import ACL2LogicalSemantics.Logic.Syntax
 These are the symbols in the `COMMON-LISP` package
 that are imported into the `ACL2` package.
 This information is needed to express axioms about packages.
+We also prove that the symbols have distinct names.
 -/
 
 --------------------------------------------------------------------------------
@@ -1021,3 +1023,24 @@ def commonLispSymbolsFromMainLispPackage : List Symbol :=
   commonLispSymbolNames.map fun name =>
     { pkgName := "COMMON-LISP".toUTF8.data.toList,
       name := name.toUTF8.data.toList }
+
+/--
+No two symbols in `commonLispSymbolsFromMainLispPackage` have the same name.
+
+The proof is by evaluation in Lean's kernel.
+A pairwise comparison of the 973 names takes about a minute there.
+So we sort the names with insertion sort,
+we check that the sorted list is strictly increasing,
+and we transfer the absence of duplicates to the original list,
+of which the sorted list is a permutation.
+This takes a few seconds:
+insertion sort is quadratic in general,
+but the names are almost in order.
+-/
+theorem nodup_map_name_commonLispSymbolsFromMainLispPackage :
+    (commonLispSymbolsFromMainLispPackage.map (·.name)).Nodup := by
+  have h : ((commonLispSymbolsFromMainLispPackage.map (·.name)).insertionSort
+      (· ≤ ·)).IsChain (· < ·) := by
+    decide +kernel
+  have hp := List.isChain_iff_pairwise.mp h
+  exact (List.perm_insertionSort _ _).nodup_iff.mp hp.nodup

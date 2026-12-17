@@ -6,7 +6,6 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
-import Mathlib.Data.List.Sort
 import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
@@ -274,27 +273,6 @@ def initialPackageSystem : PackageSystem :=
 ----------------------------------------
 
 /--
-No two imports of the `ACL2` package have the same name.
-
-The proof is by evaluation in Lean's kernel.
-A pairwise comparison of the 973 names takes about a minute there.
-So we sort the names with insertion sort,
-we check that the sorted list is strictly increasing,
-and we transfer the absence of duplicates to the original list,
-of which the sorted list is a permutation.
-This takes a few seconds:
-insertion sort is quadratic in general,
-but the names are almost in order.
--/
-theorem nodup_map_name_imports_acl2Package :
-    (acl2Package.imports.map (·.name)).Nodup := by
-  have h : ((acl2Package.imports.map (·.name)).insertionSort
-      (· ≤ ·)).IsChain (· < ·) := by
-    decide +kernel
-  have hp := List.isChain_iff_pairwise.mp h
-  exact (List.perm_insertionSort _ _).nodup_iff.mp hp.nodup
-
-/--
 The initial package system is valid.
 
 The four packages without imports are valid
@@ -313,7 +291,8 @@ theorem PackageSystem.isValid_initialPackageSystem :
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · exact Package.isValid_of_imports_eq_nil (by decide) rfl
   · exact Package.isValid_of_imports_eq_nil (by decide) rfl
-  · refine ⟨by decide, nodup_map_name_imports_acl2Package, fun sym hsym => ?_⟩
+  · refine ⟨by decide, nodup_map_name_commonLispSymbolsFromMainLispPackage,
+            fun sym hsym => ?_⟩
     simp only [acl2Package, commonLispSymbolsFromMainLispPackage,
                List.mem_map] at hsym
     obtain ⟨name, -, rfl⟩ := hsym
