@@ -31,6 +31,9 @@ i.e. which symbols the package system determines to exist
 (e.g. the symbol with package name `COMMON-LISP` and name `CONS` is valid
 but the symbol with package name `ACL2` and name `CONS` is not),
 extending that notion to (the symbols in) terms, formulas, and substitutions.
+The valid symbols should be exactly the ones
+that can be written in the `::` notation [PDL:3.4];
+we plan to prove that once that notation is formalized.
 -/
 
 --------------------------------------------------------------------------------
