@@ -80,6 +80,36 @@ def PackageSystem.toList (pkgsys : PackageSystem) : List Package :=
 def PackageSystem.fromList (pkgs : List Package) : PackageSystem :=
   pkgs.foldl PackageSystem.extend PackageSystem.empty
 
+----------------------------------------
+
+/--
+Turning a list of packages into a package system and back
+yields the same list.
+-/
+@[simp]
+theorem PackageSystem.toList_fromList (pkgs : List Package) :
+    (PackageSystem.fromList pkgs).toList = pkgs := by
+  induction pkgs using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton pkgs pkg ih =>
+    simp only [PackageSystem.fromList, PackageSystem.toList,
+               List.foldl_append, List.foldl_cons, List.foldl_nil] at ih ⊢
+    rw [ih]
+
+/--
+Turning a package system into a list of packages and back
+yields the same package system.
+-/
+@[simp]
+theorem PackageSystem.fromList_toList (pkgsys : PackageSystem) :
+    PackageSystem.fromList pkgsys.toList = pkgsys := by
+  induction pkgsys with
+  | empty => rfl
+  | extend pkgsys pkg ih =>
+    simp only [PackageSystem.toList, PackageSystem.fromList,
+               List.foldl_append, List.foldl_cons, List.foldl_nil] at ih ⊢
+    rw [ih]
+
 --------------------------------------------------------------------------------
 
 /-!
