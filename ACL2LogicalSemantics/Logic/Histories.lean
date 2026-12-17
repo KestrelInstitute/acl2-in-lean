@@ -19,10 +19,10 @@ with respect to which the admissibility of new events is defined.
 We start by formalizing one kind of event and its handling,
 and then we will add more kinds of events.
 
-A history determines a signature (see `Signatures.lean`):
-starting with the initial signature `initSig`,
-each event in the history may extend the signature,
-provided that the extension is compatible with the previous signature.
+A history determines an arity table (see `ArityTables.lean`):
+starting with the initial arity table `initialArityTable`,
+each event in the history may extend the arity table,
+provided that the extension is compatible with the previous arity table.
 This compatibility is ensured via the admissibility conditions on events.
 -/
 
@@ -49,17 +49,18 @@ inductive Event where
 deriving DecidableEq
 
 /--
-Extend a signature according to an event.
+Extend an arity table according to an event.
 
 This returns `none` if the event provides an incompatible extension.
 
-For now this just returns the same signature,
+For now this just returns the same arity table,
 because the only kind of event that we model is the addition of an axiom,
-which does not extend the signature.
+which does not extend the arity table.
 -/
-def Event.extendSignature (e : Event) (sig : Sig) : Option Sig :=
+def Event.extendArityTable
+    (e : Event) (arities : ArityTable) : Option ArityTable :=
   match e with
-  | .axiom _ => some sig
+  | .axiom _ => some arities
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
@@ -85,12 +86,12 @@ inductive History where
 deriving DecidableEq
 
 /--
-Signature determined by a history.
+Arity table determined by a history.
 
-The empty history determines the initial signature.
-Each event may extend the signature.
+The empty history determines the initial arity table.
+Each event may extend the arity table.
 -/
-def History.signature (hist : History) : Option Sig :=
+def History.arityTable (hist : History) : Option ArityTable :=
   match hist with
-  | empty => some initSig
-  | extend hist event => hist.signature.bind event.extendSignature
+  | empty => some initialArityTable
+  | extend hist event => hist.arityTable.bind event.extendArityTable

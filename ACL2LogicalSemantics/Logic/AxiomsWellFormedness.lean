@@ -13,15 +13,15 @@ import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
 --------------------------------------------------------------------------------
 
 /-!
-# Well-Formedness of the Axioms of the ACL2 Logic
+# Arity Validity in the Axioms of the ACL2 Logic
 
-We prove that the built-in axioms are well-formed
-with respect to the initial signature.
+We prove that the built-in axioms have valid arities
+with respect to the initial arity table.
 
 The axioms are built using abbreviations in `Abbreviations.lean`.
 Thus, the proofs unfold the axioms,
-and then use the theorems about the well-formedness of the abbreviations
-in `AbbreviationsWellFormedness.lean`.
+and then use the theorems in `AbbreviationsWellFormedness.lean`
+about the validity of the arities in the abbreviations.
 The proofs do not expand the abbreviations into the logic syntax;
 in particular, they do not expand
 the list of quoted symbols in `axiomAcl2Package`.
@@ -41,10 +41,10 @@ attribute [local simp]
 
 /--
 All the axioms expressed as formulas
-are well-formed in the initial signature.
+have valid arities in the initial arity table.
 -/
-theorem Formula.wellFormed_of_mem_formulaAxioms {φ : Formula}
-    (h : φ ∈ formulaAxioms) : φ.WellFormed initSig := by
+theorem Formula.validArities_of_mem_formulaAxioms {φ : Formula}
+    (h : φ ∈ formulaAxioms) : φ.HasValidArities initialArityTable := by
   revert φ
   simp [formulaAxioms,
         axiomEqualityForEqual,
@@ -83,10 +83,10 @@ theorem Formula.wellFormed_of_mem_formulaAxioms {φ : Formula}
 
 /--
 All the axioms expressed as terms
-are well-formed in the initial signature.
+have valid arities in the initial arity table.
 -/
-theorem Term.wellFormed_of_mem_termAxioms {t : Term}
-    (h : t ∈ termAxioms) : t.WellFormed initSig := by
+theorem Term.validArities_of_mem_termAxioms {t : Term}
+    (h : t ∈ termAxioms) : t.HasValidArities initialArityTable := by
   revert t
   simp [termAxioms,
         axiomBooleanpComplexRationalp,
@@ -188,11 +188,12 @@ theorem Term.wellFormed_of_mem_termAxioms {t : Term}
 
 /--
 All the formulas abbreviated by the axioms expressed as terms
-are well-formed in the initial signature.
+have valid arities in the initial arity table.
 
 These are the formulas `t ≠ NIL`,
 where `t` is an axiom expressed as a term.
 -/
-theorem Formula.wellFormed_neq_constNil_of_mem_termAxioms {t : Term}
-    (h : t ∈ termAxioms) : (Formula.neq t constNil).WellFormed initSig := by
-  simp [Term.wellFormed_of_mem_termAxioms h]
+theorem Formula.validArities_neq_constNil_of_mem_termAxioms {t : Term}
+    (h : t ∈ termAxioms) :
+    (Formula.neq t constNil).HasValidArities initialArityTable := by
+  simp [Term.validArities_of_mem_termAxioms h]

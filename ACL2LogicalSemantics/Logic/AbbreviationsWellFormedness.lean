@@ -12,18 +12,18 @@ import ACL2LogicalSemantics.Logic.ArityTables
 --------------------------------------------------------------------------------
 
 /-!
-# Well-Formedness of the Abbreviations of the ACL2 Logic
+# Arity Validity in the Abbreviations of the ACL2 Logic
 
-We prove theorems about the well-formedness of
+We prove theorems about the validity of the arities in
 the abbreviations in `Abbreviations.lean`:
-each abbreviation is well-formed in the initial signature
-if its components are well-formed
-(and, for most abbreviations, only if they are).
+each abbreviation has valid arities in the initial arity table
+if its components have valid arities
+(and, for most abbreviations, only if they do).
 
 These theorems are simplification rules,
-which reduce the well-formedness of
+which reduce the validity of the arities in
 a term or formula built via the abbreviations
-to the well-formedness of its components,
+to the validity of the arities in its components,
 without expanding the abbreviations into the logic syntax.
 -/
 
@@ -34,7 +34,7 @@ namespace ACL2.Logic
 --------------------------------------------------------------------------------
 
 /-!
-## Well-Formedness of Abbreviations for Terms
+## Validity of Arities in Abbreviations for Terms
 
 The theorems are in the same order as the abbreviations in `Abbreviations.lean`.
 -/
@@ -42,590 +42,669 @@ The theorems are in the same order as the abbreviations in `Abbreviations.lean`.
 ----------------------------------------
 
 /-!
-### Well-Formedness of Abbreviations for Variables
+### Validity of Arities in Abbreviations for Variables
 
-These theorems hold for every signature.
+These theorems hold for every arity table.
 
 We do not prove theorems for the abbreviations for specific variables,
 such as `varX`:
 since they are defined via `varName`, it suffices to unfold them.
 -/
 
-/-- A variable abbreviation is well-formed. -/
+/-- A variable abbreviation always has valid arities. -/
 @[simp]
-theorem Term.wellFormed_varName (name : String) (namePrf) (sig : Sig) :
-    (varName name namePrf).WellFormed sig := by
+theorem Term.validArities_varName
+    (name : String) (namePrf) (arities : ArityTable) :
+    (varName name namePrf).HasValidArities arities := by
   simp [varName]
 
-/-- A numbered variable abbreviation is well-formed. -/
+/-- A numbered variable abbreviation always has valid arities. -/
 @[simp]
-theorem Term.wellFormed_varNameNum (name : String) (num : Nat) (namePrf)
-    (sig : Sig) : (varNameNum name num namePrf).WellFormed sig := by
+theorem Term.validArities_varNameNum
+    (name : String) (num : Nat) (namePrf) (arities : ArityTable) :
+    (varNameNum name num namePrf).HasValidArities arities := by
   simp [varNameNum]
 
 ----------------------------------------
 
 /-!
-### Well-Formedness of Abbreviations for Function Calls
+### Validity of Arities in Abbreviations for Function Calls
 
-A call of a built-in function is well-formed in the initial signature
-iff its arguments are.
-This depends on the arity of the function in the initial signature,
-which is given by the theorem `lookup_initSig` in `Signatures.lean`.
+A call of a built-in function has valid arities in the initial arity table
+iff its arguments do.
+This depends on the arity of the function in the initial arity table,
+which is given by the theorem `lookup_initialArityTable` in `ArityTables.lean`.
 -/
 
-/-- Well-formedness of a call of `ACL2-COUNT`. -/
+/-- Validity of the arities in a call of `ACL2-COUNT`. -/
 @[simp]
-theorem Term.wellFormed_callAcl2Count (t : Term) :
-    (callAcl2Count t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callAcl2Count, Term.WellFormed]
+theorem Term.validArities_callAcl2Count (t : Term) :
+    (callAcl2Count t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callAcl2Count, Term.HasValidArities]
 
-/-- Well-formedness of a call of `ACL2-NUMBERP`. -/
+/-- Validity of the arities in a call of `ACL2-NUMBERP`. -/
 @[simp]
-theorem Term.wellFormed_callAcl2Numberp (t : Term) :
-    (callAcl2Numberp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callAcl2Numberp, Term.WellFormed]
+theorem Term.validArities_callAcl2Numberp (t : Term) :
+    (callAcl2Numberp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callAcl2Numberp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `ATOM`. -/
+/-- Validity of the arities in a call of `ATOM`. -/
 @[simp]
-theorem Term.wellFormed_callAtom (t : Term) :
-    (callAtom t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callAtom, Term.WellFormed]
+theorem Term.validArities_callAtom (t : Term) :
+    (callAtom t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callAtom, Term.HasValidArities]
 
-/-- Well-formedness of a call of `BAD-ATOM`. -/
+/-- Validity of the arities in a call of `BAD-ATOM`. -/
 @[simp]
-theorem Term.wellFormed_callBadAtom (t : Term) :
-    (callBadAtom t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callBadAtom, Term.WellFormed]
+theorem Term.validArities_callBadAtom (t : Term) :
+    (callBadAtom t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callBadAtom, Term.HasValidArities]
 
-/-- Well-formedness of a call of `BAD-ATOM<=`. -/
+/-- Validity of the arities in a call of `BAD-ATOM<=`. -/
 @[simp]
-theorem Term.wellFormed_callBadAtomLeq (t1 t2 : Term) :
-    (callBadAtomLeq t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callBadAtomLeq, Term.WellFormed]
+theorem Term.validArities_callBadAtomLeq (t1 t2 : Term) :
+    (callBadAtomLeq t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callBadAtomLeq, Term.HasValidArities]
 
-/-- Well-formedness of a call of `BINARY-+`. -/
+/-- Validity of the arities in a call of `BINARY-+`. -/
 @[simp]
-theorem Term.wellFormed_callBinaryPlus (t1 t2 : Term) :
-    (callBinaryPlus t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callBinaryPlus, Term.WellFormed]
+theorem Term.validArities_callBinaryPlus (t1 t2 : Term) :
+    (callBinaryPlus t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callBinaryPlus, Term.HasValidArities]
 
-/-- Well-formedness of a call of `BINARY-*`. -/
+/-- Validity of the arities in a call of `BINARY-*`. -/
 @[simp]
-theorem Term.wellFormed_callBinaryTimes (t1 t2 : Term) :
-    (callBinaryTimes t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callBinaryTimes, Term.WellFormed]
+theorem Term.validArities_callBinaryTimes (t1 t2 : Term) :
+    (callBinaryTimes t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callBinaryTimes, Term.HasValidArities]
 
-/-- Well-formedness of a call of `BOOLEANP`. -/
+/-- Validity of the arities in a call of `BOOLEANP`. -/
 @[simp]
-theorem Term.wellFormed_callBooleanp (t : Term) :
-    (callBooleanp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callBooleanp, Term.WellFormed]
+theorem Term.validArities_callBooleanp (t : Term) :
+    (callBooleanp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callBooleanp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CAR`. -/
+/-- Validity of the arities in a call of `CAR`. -/
 @[simp]
-theorem Term.wellFormed_callCar (t : Term) :
-    (callCar t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCar, Term.WellFormed]
+theorem Term.validArities_callCar (t : Term) :
+    (callCar t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCar, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CDR`. -/
+/-- Validity of the arities in a call of `CDR`. -/
 @[simp]
-theorem Term.wellFormed_callCdr (t : Term) :
-    (callCdr t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCdr, Term.WellFormed]
+theorem Term.validArities_callCdr (t : Term) :
+    (callCdr t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCdr, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CHARACTER-LISTP`. -/
+/-- Validity of the arities in a call of `CHARACTER-LISTP`. -/
 @[simp]
-theorem Term.wellFormed_callCharacterListp (t : Term) :
-    (callCharacterListp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCharacterListp, Term.WellFormed]
+theorem Term.validArities_callCharacterListp (t : Term) :
+    (callCharacterListp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCharacterListp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CHARACTERP`. -/
+/-- Validity of the arities in a call of `CHARACTERP`. -/
 @[simp]
-theorem Term.wellFormed_callCharacterp (t : Term) :
-    (callCharacterp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCharacterp, Term.WellFormed]
+theorem Term.validArities_callCharacterp (t : Term) :
+    (callCharacterp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCharacterp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CHAR-CODE`. -/
+/-- Validity of the arities in a call of `CHAR-CODE`. -/
 @[simp]
-theorem Term.wellFormed_callCharCode (t : Term) :
-    (callCharCode t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCharCode, Term.WellFormed]
+theorem Term.validArities_callCharCode (t : Term) :
+    (callCharCode t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCharCode, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CODE-CHAR`. -/
+/-- Validity of the arities in a call of `CODE-CHAR`. -/
 @[simp]
-theorem Term.wellFormed_callCodeChar (t : Term) :
-    (callCodeChar t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callCodeChar, Term.WellFormed]
+theorem Term.validArities_callCodeChar (t : Term) :
+    (callCodeChar t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callCodeChar, Term.HasValidArities]
 
-/-- Well-formedness of a call of `COERCE`. -/
+/-- Validity of the arities in a call of `COERCE`. -/
 @[simp]
-theorem Term.wellFormed_callCoerce (t1 t2 : Term) :
-    (callCoerce t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callCoerce, Term.WellFormed]
+theorem Term.validArities_callCoerce (t1 t2 : Term) :
+    (callCoerce t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callCoerce, Term.HasValidArities]
 
-/-- Well-formedness of a call of `COMPLEX`. -/
+/-- Validity of the arities in a call of `COMPLEX`. -/
 @[simp]
-theorem Term.wellFormed_callComplex (t1 t2 : Term) :
-    (callComplex t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callComplex, Term.WellFormed]
+theorem Term.validArities_callComplex (t1 t2 : Term) :
+    (callComplex t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callComplex, Term.HasValidArities]
 
-/-- Well-formedness of a call of `COMPLEX-RATIONALP`. -/
+/-- Validity of the arities in a call of `COMPLEX-RATIONALP`. -/
 @[simp]
-theorem Term.wellFormed_callComplexRationalp (t : Term) :
-    (callComplexRationalp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callComplexRationalp, Term.WellFormed]
+theorem Term.validArities_callComplexRationalp (t : Term) :
+    (callComplexRationalp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callComplexRationalp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CONS`. -/
+/-- Validity of the arities in a call of `CONS`. -/
 @[simp]
-theorem Term.wellFormed_callCons (t1 t2 : Term) :
-    (callCons t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callCons, Term.WellFormed]
+theorem Term.validArities_callCons (t1 t2 : Term) :
+    (callCons t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callCons, Term.HasValidArities]
 
-/-- Well-formedness of a call of `CONSP`. -/
+/-- Validity of the arities in a call of `CONSP`. -/
 @[simp]
-theorem Term.wellFormed_callConsp (t : Term) :
-    (callConsp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callConsp, Term.WellFormed]
+theorem Term.validArities_callConsp (t : Term) :
+    (callConsp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callConsp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `DENOMINATOR`. -/
+/-- Validity of the arities in a call of `DENOMINATOR`. -/
 @[simp]
-theorem Term.wellFormed_callDenominator (t : Term) :
-    (callDenominator t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callDenominator, Term.WellFormed]
+theorem Term.validArities_callDenominator (t : Term) :
+    (callDenominator t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callDenominator, Term.HasValidArities]
 
-/-- Well-formedness of a call of `EQUAL`. -/
+/-- Validity of the arities in a call of `EQUAL`. -/
 @[simp]
-theorem Term.wellFormed_callEqual (t1 t2 : Term) :
-    (callEqual t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callEqual, Term.WellFormed]
+theorem Term.validArities_callEqual (t1 t2 : Term) :
+    (callEqual t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callEqual, Term.HasValidArities]
 
-/-- Well-formedness of a call of `FIX`. -/
+/-- Validity of the arities in a call of `FIX`. -/
 @[simp]
-theorem Term.wellFormed_callFix (t : Term) :
-    (callFix t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callFix, Term.WellFormed]
+theorem Term.validArities_callFix (t : Term) :
+    (callFix t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callFix, Term.HasValidArities]
 
-/-- Well-formedness of a call of `IF`. -/
+/-- Validity of the arities in a call of `IF`. -/
 @[simp]
-theorem Term.wellFormed_callIf (t1 t2 t3 : Term) :
-    (callIf t1 t2 t3).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig ∧ t3.WellFormed initSig := by
-  simp [callIf, Term.WellFormed]
+theorem Term.validArities_callIf (t1 t2 t3 : Term) :
+    (callIf t1 t2 t3).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable ∧
+    t3.HasValidArities initialArityTable := by
+  simp [callIf, Term.HasValidArities]
 
-/-- Well-formedness of a call of `IFF`. -/
+/-- Validity of the arities in a call of `IFF`. -/
 @[simp]
-theorem Term.wellFormed_callIff (t1 t2 : Term) :
-    (callIff t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callIff, Term.WellFormed]
+theorem Term.validArities_callIff (t1 t2 : Term) :
+    (callIff t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callIff, Term.HasValidArities]
 
-/-- Well-formedness of a call of `IMAGPART`. -/
+/-- Validity of the arities in a call of `IMAGPART`. -/
 @[simp]
-theorem Term.wellFormed_callImagpart (t : Term) :
-    (callImagpart t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callImagpart, Term.WellFormed]
+theorem Term.validArities_callImagpart (t : Term) :
+    (callImagpart t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callImagpart, Term.HasValidArities]
 
-/-- Well-formedness of a call of `IMPLIES`. -/
+/-- Validity of the arities in a call of `IMPLIES`. -/
 @[simp]
-theorem Term.wellFormed_callImplies (t1 t2 : Term) :
-    (callImplies t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callImplies, Term.WellFormed]
+theorem Term.validArities_callImplies (t1 t2 : Term) :
+    (callImplies t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callImplies, Term.HasValidArities]
 
-/-- Well-formedness of a call of `INTEGER-ABS`. -/
+/-- Validity of the arities in a call of `INTEGER-ABS`. -/
 @[simp]
-theorem Term.wellFormed_callIntegerAbs (t : Term) :
-    (callIntegerAbs t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callIntegerAbs, Term.WellFormed]
+theorem Term.validArities_callIntegerAbs (t : Term) :
+    (callIntegerAbs t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callIntegerAbs, Term.HasValidArities]
 
-/-- Well-formedness of a call of `INTEGERP`. -/
+/-- Validity of the arities in a call of `INTEGERP`. -/
 @[simp]
-theorem Term.wellFormed_callIntegerp (t : Term) :
-    (callIntegerp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callIntegerp, Term.WellFormed]
+theorem Term.validArities_callIntegerp (t : Term) :
+    (callIntegerp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callIntegerp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `INTERN-IN-PACKAGE-OF-SYMBOL`. -/
+/-- Validity of the arities in a call of `INTERN-IN-PACKAGE-OF-SYMBOL`. -/
 @[simp]
-theorem Term.wellFormed_callInternInPackageOfSymbol (t1 t2 : Term) :
-    (callInternInPackageOfSymbol t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callInternInPackageOfSymbol, Term.WellFormed]
+theorem Term.validArities_callInternInPackageOfSymbol (t1 t2 : Term) :
+    (callInternInPackageOfSymbol t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callInternInPackageOfSymbol, Term.HasValidArities]
 
-/-- Well-formedness of a call of `LEN`. -/
+/-- Validity of the arities in a call of `LEN`. -/
 @[simp]
-theorem Term.wellFormed_callLen (t : Term) :
-    (callLen t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callLen, Term.WellFormed]
+theorem Term.validArities_callLen (t : Term) :
+    (callLen t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callLen, Term.HasValidArities]
 
-/-- Well-formedness of a call of `LENGTH`. -/
+/-- Validity of the arities in a call of `LENGTH`. -/
 @[simp]
-theorem Term.wellFormed_callLength (t : Term) :
-    (callLength t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callLength, Term.WellFormed]
+theorem Term.validArities_callLength (t : Term) :
+    (callLength t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callLength, Term.HasValidArities]
 
-/-- Well-formedness of a call of `<`. -/
+/-- Validity of the arities in a call of `<`. -/
 @[simp]
-theorem Term.wellFormed_callLessThan (t1 t2 : Term) :
-    (callLessThan t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callLessThan, Term.WellFormed]
+theorem Term.validArities_callLessThan (t1 t2 : Term) :
+    (callLessThan t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callLessThan, Term.HasValidArities]
 
-/-- Well-formedness of a call of `MAKE-CHARACTER-LIST`. -/
+/-- Validity of the arities in a call of `MAKE-CHARACTER-LIST`. -/
 @[simp]
-theorem Term.wellFormed_callMakeCharacterList (t : Term) :
-    (callMakeCharacterList t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callMakeCharacterList, Term.WellFormed]
+theorem Term.validArities_callMakeCharacterList (t : Term) :
+    (callMakeCharacterList t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callMakeCharacterList, Term.HasValidArities]
 
-/-- Well-formedness of a call of `MEMBER-EQUAL`. -/
+/-- Validity of the arities in a call of `MEMBER-EQUAL`. -/
 @[simp]
-theorem Term.wellFormed_callMemberEqual (t1 t2 : Term) :
-    (callMemberEqual t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callMemberEqual, Term.WellFormed]
+theorem Term.validArities_callMemberEqual (t1 t2 : Term) :
+    (callMemberEqual t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callMemberEqual, Term.HasValidArities]
 
-/-- Well-formedness of a call of `MEMBER-SYMBOL-NAME`. -/
+/-- Validity of the arities in a call of `MEMBER-SYMBOL-NAME`. -/
 @[simp]
-theorem Term.wellFormed_callMemberSymbolName (t1 t2 : Term) :
-    (callMemberSymbolName t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callMemberSymbolName, Term.WellFormed]
+theorem Term.validArities_callMemberSymbolName (t1 t2 : Term) :
+    (callMemberSymbolName t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callMemberSymbolName, Term.HasValidArities]
 
-/-- Well-formedness of a call of `NATP`. -/
+/-- Validity of the arities in a call of `NATP`. -/
 @[simp]
-theorem Term.wellFormed_callNatp (t : Term) :
-    (callNatp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callNatp, Term.WellFormed]
+theorem Term.validArities_callNatp (t : Term) :
+    (callNatp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callNatp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `NO-DUPLICATESP-EQUAL`. -/
+/-- Validity of the arities in a call of `NO-DUPLICATESP-EQUAL`. -/
 @[simp]
-theorem Term.wellFormed_callNoDuplicatespEqual (t : Term) :
-    (callNoDuplicatespEqual t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callNoDuplicatespEqual, Term.WellFormed]
+theorem Term.validArities_callNoDuplicatespEqual (t : Term) :
+    (callNoDuplicatespEqual t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callNoDuplicatespEqual, Term.HasValidArities]
 
-/-- Well-formedness of a call of `NOT`. -/
+/-- Validity of the arities in a call of `NOT`. -/
 @[simp]
-theorem Term.wellFormed_callNot (t : Term) :
-    (callNot t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callNot, Term.WellFormed]
+theorem Term.validArities_callNot (t : Term) :
+    (callNot t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callNot, Term.HasValidArities]
 
-/-- Well-formedness of a call of `NUMERATOR`. -/
+/-- Validity of the arities in a call of `NUMERATOR`. -/
 @[simp]
-theorem Term.wellFormed_callNumerator (t : Term) :
-    (callNumerator t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callNumerator, Term.WellFormed]
+theorem Term.validArities_callNumerator (t : Term) :
+    (callNumerator t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callNumerator, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O-FINP`. -/
+/-- Validity of the arities in a call of `O-FINP`. -/
 @[simp]
-theorem Term.wellFormed_callOFinp (t : Term) :
-    (callOFinp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callOFinp, Term.WellFormed]
+theorem Term.validArities_callOFinp (t : Term) :
+    (callOFinp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callOFinp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O-FIRST-COEFF`. -/
+/-- Validity of the arities in a call of `O-FIRST-COEFF`. -/
 @[simp]
-theorem Term.wellFormed_callOFirstCoeff (t : Term) :
-    (callOFirstCoeff t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callOFirstCoeff, Term.WellFormed]
+theorem Term.validArities_callOFirstCoeff (t : Term) :
+    (callOFirstCoeff t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callOFirstCoeff, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O-FIRST-EXPT`. -/
+/-- Validity of the arities in a call of `O-FIRST-EXPT`. -/
 @[simp]
-theorem Term.wellFormed_callOFirstExpt (t : Term) :
-    (callOFirstExpt t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callOFirstExpt, Term.WellFormed]
+theorem Term.validArities_callOFirstExpt (t : Term) :
+    (callOFirstExpt t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callOFirstExpt, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O<`. -/
+/-- Validity of the arities in a call of `O<`. -/
 @[simp]
-theorem Term.wellFormed_callOLessThan (t1 t2 : Term) :
-    (callOLessThan t1 t2).WellFormed initSig ↔
-    t1.WellFormed initSig ∧ t2.WellFormed initSig := by
-  simp [callOLessThan, Term.WellFormed]
+theorem Term.validArities_callOLessThan (t1 t2 : Term) :
+    (callOLessThan t1 t2).HasValidArities initialArityTable ↔
+    t1.HasValidArities initialArityTable ∧
+    t2.HasValidArities initialArityTable := by
+  simp [callOLessThan, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O-P`. -/
+/-- Validity of the arities in a call of `O-P`. -/
 @[simp]
-theorem Term.wellFormed_callOP (t : Term) :
-    (callOP t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callOP, Term.WellFormed]
+theorem Term.validArities_callOP (t : Term) :
+    (callOP t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callOP, Term.HasValidArities]
 
-/-- Well-formedness of a call of `O-RST`. -/
+/-- Validity of the arities in a call of `O-RST`. -/
 @[simp]
-theorem Term.wellFormed_callORst (t : Term) :
-    (callORst t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callORst, Term.WellFormed]
+theorem Term.validArities_callORst (t : Term) :
+    (callORst t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callORst, Term.HasValidArities]
 
-/-- Well-formedness of a call of `PKG-IMPORTS`. -/
+/-- Validity of the arities in a call of `PKG-IMPORTS`. -/
 @[simp]
-theorem Term.wellFormed_callPkgImports (t : Term) :
-    (callPkgImports t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callPkgImports, Term.WellFormed]
+theorem Term.validArities_callPkgImports (t : Term) :
+    (callPkgImports t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callPkgImports, Term.HasValidArities]
 
-/-- Well-formedness of a call of `PKG-WITNESS`. -/
+/-- Validity of the arities in a call of `PKG-WITNESS`. -/
 @[simp]
-theorem Term.wellFormed_callPkgWitness (t : Term) :
-    (callPkgWitness t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callPkgWitness, Term.WellFormed]
+theorem Term.validArities_callPkgWitness (t : Term) :
+    (callPkgWitness t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callPkgWitness, Term.HasValidArities]
 
-/-- Well-formedness of a call of `POSP`. -/
+/-- Validity of the arities in a call of `POSP`. -/
 @[simp]
-theorem Term.wellFormed_callPosp (t : Term) :
-    (callPosp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callPosp, Term.WellFormed]
+theorem Term.validArities_callPosp (t : Term) :
+    (callPosp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callPosp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `RATIONALP`. -/
+/-- Validity of the arities in a call of `RATIONALP`. -/
 @[simp]
-theorem Term.wellFormed_callRationalp (t : Term) :
-    (callRationalp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callRationalp, Term.WellFormed]
+theorem Term.validArities_callRationalp (t : Term) :
+    (callRationalp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callRationalp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `REALPART`. -/
+/-- Validity of the arities in a call of `REALPART`. -/
 @[simp]
-theorem Term.wellFormed_callRealpart (t : Term) :
-    (callRealpart t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callRealpart, Term.WellFormed]
+theorem Term.validArities_callRealpart (t : Term) :
+    (callRealpart t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callRealpart, Term.HasValidArities]
 
-/-- Well-formedness of a call of `STRINGP`. -/
+/-- Validity of the arities in a call of `STRINGP`. -/
 @[simp]
-theorem Term.wellFormed_callStringp (t : Term) :
-    (callStringp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callStringp, Term.WellFormed]
+theorem Term.validArities_callStringp (t : Term) :
+    (callStringp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callStringp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `SYMBOL-LISTP`. -/
+/-- Validity of the arities in a call of `SYMBOL-LISTP`. -/
 @[simp]
-theorem Term.wellFormed_callSymbolListp (t : Term) :
-    (callSymbolListp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callSymbolListp, Term.WellFormed]
+theorem Term.validArities_callSymbolListp (t : Term) :
+    (callSymbolListp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callSymbolListp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `SYMBOL-NAME`. -/
+/-- Validity of the arities in a call of `SYMBOL-NAME`. -/
 @[simp]
-theorem Term.wellFormed_callSymbolName (t : Term) :
-    (callSymbolName t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callSymbolName, Term.WellFormed]
+theorem Term.validArities_callSymbolName (t : Term) :
+    (callSymbolName t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callSymbolName, Term.HasValidArities]
 
-/-- Well-formedness of a call of `SYMBOLP`. -/
+/-- Validity of the arities in a call of `SYMBOLP`. -/
 @[simp]
-theorem Term.wellFormed_callSymbolp (t : Term) :
-    (callSymbolp t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callSymbolp, Term.WellFormed]
+theorem Term.validArities_callSymbolp (t : Term) :
+    (callSymbolp t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callSymbolp, Term.HasValidArities]
 
-/-- Well-formedness of a call of `SYMBOL-PACKAGE-NAME`. -/
+/-- Validity of the arities in a call of `SYMBOL-PACKAGE-NAME`. -/
 @[simp]
-theorem Term.wellFormed_callSymbolPackageName (t : Term) :
-    (callSymbolPackageName t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callSymbolPackageName, Term.WellFormed]
+theorem Term.validArities_callSymbolPackageName (t : Term) :
+    (callSymbolPackageName t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callSymbolPackageName, Term.HasValidArities]
 
-/-- Well-formedness of a call of `UNARY--`. -/
+/-- Validity of the arities in a call of `UNARY--`. -/
 @[simp]
-theorem Term.wellFormed_callUnaryMinus (t : Term) :
-    (callUnaryMinus t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callUnaryMinus, Term.WellFormed]
+theorem Term.validArities_callUnaryMinus (t : Term) :
+    (callUnaryMinus t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callUnaryMinus, Term.HasValidArities]
 
 /--
-Well-formedness of a call of `UNARY- /`.
+Validity of the arities in a call of `UNARY- /`.
 (The extra space is to avoid closing the doc comment prematurely.)
 -/
 @[simp]
-theorem Term.wellFormed_callUnarySlash (t : Term) :
-    (callUnarySlash t).WellFormed initSig ↔ t.WellFormed initSig := by
-  simp [callUnarySlash, Term.WellFormed]
+theorem Term.validArities_callUnarySlash (t : Term) :
+    (callUnarySlash t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
+  simp [callUnarySlash, Term.HasValidArities]
 
 ----------------------------------------
 
 /-!
-### Well-Formedness of Abbreviations for Macros (Part 1)
+### Validity of Arities in Abbreviations for Macros (Part 1)
 -/
 
-/-- Well-formedness of a call of the `LIST` macro. -/
+/-- Validity of the arities in a call of the `LIST` macro. -/
 @[simp]
-theorem Term.wellFormed_list (ts : List Term) :
-    (Term.list ts).WellFormed initSig ↔ ∀ t ∈ ts, t.WellFormed initSig := by
+theorem Term.validArities_list (ts : List Term) :
+    (Term.list ts).HasValidArities initialArityTable ↔
+    ∀ t ∈ ts, t.HasValidArities initialArityTable := by
   fun_induction Term.list ts <;> simp_all
 
-/-- Well-formedness of a call of the `+` macro on a list of terms. -/
+/-- Validity of the arities in a call of the `+` macro on a list of terms. -/
 @[simp]
-theorem Term.wellFormed_add (ts : List Term) :
-    (Term.add ts).WellFormed initSig ↔ ∀ t ∈ ts, t.WellFormed initSig := by
+theorem Term.validArities_add (ts : List Term) :
+    (Term.add ts).HasValidArities initialArityTable ↔
+    ∀ t ∈ ts, t.HasValidArities initialArityTable := by
   fun_induction Term.add ts <;> simp_all
 
-/-- Well-formedness of a call of the `*` macro on a list of terms. -/
+/-- Validity of the arities in a call of the `*` macro on a list of terms. -/
 @[simp]
-theorem Term.wellFormed_mul (ts : List Term) :
-    (Term.mul ts).WellFormed initSig ↔ ∀ t ∈ ts, t.WellFormed initSig := by
+theorem Term.validArities_mul (ts : List Term) :
+    (Term.mul ts).HasValidArities initialArityTable ↔
+    ∀ t ∈ ts, t.HasValidArities initialArityTable := by
   fun_induction Term.mul ts <;> simp_all
 
-/-- Well-formedness of a call of the `-` macro on a term. -/
+/-- Validity of the arities in a call of the `-` macro on a term. -/
 @[simp]
-theorem Term.wellFormed_neg (t : Term) :
-    (Term.neg t).WellFormed initSig ↔ t.WellFormed initSig := by
+theorem Term.validArities_neg (t : Term) :
+    (Term.neg t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
   simp [Term.neg]
 
-/-- Well-formedness of a call of the `-` macro on two terms. -/
+/-- Validity of the arities in a call of the `-` macro on two terms. -/
 @[simp]
-theorem Term.wellFormed_sub (t t' : Term) :
-    (Term.sub t t').WellFormed initSig ↔
-    t.WellFormed initSig ∧ t'.WellFormed initSig := by
+theorem Term.validArities_sub (t t' : Term) :
+    (Term.sub t t').HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable ∧
+    t'.HasValidArities initialArityTable := by
   simp [Term.sub]
 
-/-- Well-formedness of a call of the `/` macro on a term. -/
+/-- Validity of the arities in a call of the `/` macro on a term. -/
 @[simp]
-theorem Term.wellFormed_inv (t : Term) :
-    (Term.inv t).WellFormed initSig ↔ t.WellFormed initSig := by
+theorem Term.validArities_inv (t : Term) :
+    (Term.inv t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
   simp [Term.inv]
 
-/-- Well-formedness of a call of the `/` macro on two terms. -/
+/-- Validity of the arities in a call of the `/` macro on two terms. -/
 @[simp]
-theorem Term.wellFormed_div (t t' : Term) :
-    (Term.div t t').WellFormed initSig ↔
-    t.WellFormed initSig ∧ t'.WellFormed initSig := by
+theorem Term.validArities_div (t t' : Term) :
+    (Term.div t t').HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable ∧
+    t'.HasValidArities initialArityTable := by
   simp [Term.div]
 
 ----------------------------------------
 
 /-!
-### Well-Formedness of Abbreviations for Quoted Constants
+### Validity of Arities in Abbreviations for Quoted Constants
 
-The quoted constants are well-formed in the initial signature.
+The quoted constants have valid arities in the initial arity table.
 -/
 
-/-- A quoted natural number is well-formed. -/
+/-- A quoted natural number has valid arities. -/
 @[simp]
-theorem Term.wellFormed_nat (n : Nat) : (Term.nat n).WellFormed initSig := by
+theorem Term.validArities_nat (n : Nat) :
+    (Term.nat n).HasValidArities initialArityTable := by
   fun_induction Term.nat n <;> simp_all
 
-/-- A quoted integer is well-formed. -/
+/-- A quoted integer has valid arities. -/
 @[simp]
-theorem Term.wellFormed_int (i : Int) : (Term.int i).WellFormed initSig := by
+theorem Term.validArities_int (i : Int) :
+    (Term.int i).HasValidArities initialArityTable := by
   unfold Term.int
   split <;> simp
 
-/-- A quoted rational number is well-formed. -/
+/-- A quoted rational number has valid arities. -/
 @[simp]
-theorem Term.wellFormed_rat (r : Rat) : (Term.rat r).WellFormed initSig := by
+theorem Term.validArities_rat (r : Rat) :
+    (Term.rat r).HasValidArities initialArityTable := by
   unfold Term.rat
   split <;> simp
 
-/-- A quoted complex number is well-formed. -/
+/-- A quoted complex number has valid arities. -/
 @[simp]
-theorem Term.wellFormed_complex (re im : Rat) :
-    (Term.complex re im).WellFormed initSig := by
+theorem Term.validArities_complex (re im : Rat) :
+    (Term.complex re im).HasValidArities initialArityTable := by
   unfold Term.complex
   split <;> simp
 
-/-- A quoted character given by its code is well-formed. -/
+/-- A quoted character given by its code has valid arities. -/
 @[simp]
-theorem Term.wellFormed_char (code : UInt8) :
-    (Term.char code).WellFormed initSig := by
+theorem Term.validArities_char (code : UInt8) :
+    (Term.char code).HasValidArities initialArityTable := by
   simp [Term.char]
 
-/-- A quoted ASCII character is well-formed. -/
+/-- A quoted ASCII character has valid arities. -/
 @[simp]
-theorem Term.wellFormed_charAscii (char : Char) (prf) :
-    (Term.charAscii char prf).WellFormed initSig := by
+theorem Term.validArities_charAscii (char : Char) (prf) :
+    (Term.charAscii char prf).HasValidArities initialArityTable := by
   simp [Term.charAscii]
 
-/-- A quoted string given by a list of character codes is well-formed. -/
+/-- A quoted string given by a list of character codes has valid arities. -/
 @[simp]
-theorem Term.wellFormed_string (codes : List UInt8) :
-    (Term.string codes).WellFormed initSig := by
+theorem Term.validArities_string (codes : List UInt8) :
+    (Term.string codes).HasValidArities initialArityTable := by
   simp [Term.string]
 
-/-- A quoted ASCII string is well-formed. -/
+/-- A quoted ASCII string has valid arities. -/
 @[simp]
-theorem Term.wellFormed_stringAscii (str : String) (prf) :
-    (Term.stringAscii str prf).WellFormed initSig := by
+theorem Term.validArities_stringAscii (str : String) (prf) :
+    (Term.stringAscii str prf).HasValidArities initialArityTable := by
   simp [Term.stringAscii]
 
-/-- A quoted symbol is well-formed. -/
+/-- A quoted symbol has valid arities. -/
 @[simp]
-theorem Term.wellFormed_symbol (sym : Symbol) :
-    (Term.symbol sym).WellFormed initSig := by
+theorem Term.validArities_symbol (sym : Symbol) :
+    (Term.symbol sym).HasValidArities initialArityTable := by
   simp [Term.symbol]
 
-/-- The symbol `T` is well-formed. -/
+/-- The symbol `T` has valid arities. -/
 @[simp]
-theorem Term.wellFormed_symT : symT.WellFormed initSig := by
+theorem Term.validArities_symT :
+    symT.HasValidArities initialArityTable := by
   simp [symT]
 
-/-- The symbol `NIL` is well-formed. -/
+/-- The symbol `NIL` has valid arities. -/
 @[simp]
-theorem Term.wellFormed_symNil : symNil.WellFormed initSig := by
+theorem Term.validArities_symNil :
+    symNil.HasValidArities initialArityTable := by
   simp [symNil]
 
-/-- The symbol `STRING` is well-formed. -/
+/-- The symbol `STRING` has valid arities. -/
 @[simp]
-theorem Term.wellFormed_symString : symString.WellFormed initSig := by
+theorem Term.validArities_symString :
+    symString.HasValidArities initialArityTable := by
   simp [symString]
 
-/-- The symbol `LIST` is well-formed. -/
+/-- The symbol `LIST` has valid arities. -/
 @[simp]
-theorem Term.wellFormed_symList : symList.WellFormed initSig := by
+theorem Term.validArities_symList :
+    symList.HasValidArities initialArityTable := by
   simp [symList]
 
 ----------------------------------------
 
 /-!
-### Well-Formedness of Abbreviations for Macros (Part 2)
+### Validity of Arities in Abbreviations for Macros (Part 2)
 -/
 
-/-- Well-formedness of a call of the `AND` macro. -/
+/-- Validity of the arities in a call of the `AND` macro. -/
 @[simp]
-theorem Term.wellFormed_and (ts : List Term) :
-    (Term.and ts).WellFormed initSig ↔ ∀ t ∈ ts, t.WellFormed initSig := by
+theorem Term.validArities_and (ts : List Term) :
+    (Term.and ts).HasValidArities initialArityTable ↔
+    ∀ t ∈ ts, t.HasValidArities initialArityTable := by
   fun_induction Term.and ts <;> simp_all
 
-/-- Well-formedness of a call of the `OR` macro. -/
+/-- Validity of the arities in a call of the `OR` macro. -/
 @[simp]
-theorem Term.wellFormed_or (ts : List Term) :
-    (Term.or ts).WellFormed initSig ↔ ∀ t ∈ ts, t.WellFormed initSig := by
+theorem Term.validArities_or (ts : List Term) :
+    (Term.or ts).HasValidArities initialArityTable ↔
+    ∀ t ∈ ts, t.HasValidArities initialArityTable := by
   fun_induction Term.or ts <;> simp_all
 
-/-- Well-formedness of a call of the `<=` macro. -/
+/-- Validity of the arities in a call of the `<=` macro. -/
 @[simp]
-theorem Term.wellFormed_leq (t t' : Term) :
-    (Term.leq t t').WellFormed initSig ↔
-    t.WellFormed initSig ∧ t'.WellFormed initSig := by
+theorem Term.validArities_leq (t t' : Term) :
+    (Term.leq t t').HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable ∧
+    t'.HasValidArities initialArityTable := by
   simp [Term.leq, and_comm]
 
-/-- Well-formedness of a call of the `>=` macro. -/
+/-- Validity of the arities in a call of the `>=` macro. -/
 @[simp]
-theorem Term.wellFormed_geq (t t' : Term) :
-    (Term.geq t t').WellFormed initSig ↔
-    t.WellFormed initSig ∧ t'.WellFormed initSig := by
+theorem Term.validArities_geq (t t' : Term) :
+    (Term.geq t t').HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable ∧
+    t'.HasValidArities initialArityTable := by
   simp [Term.geq]
 
-/-- Well-formedness of a call of the `CAAR` macro. -/
+/-- Validity of the arities in a call of the `CAAR` macro. -/
 @[simp]
-theorem Term.wellFormed_caar (t : Term) :
-    (Term.caar t).WellFormed initSig ↔ t.WellFormed initSig := by
+theorem Term.validArities_caar (t : Term) :
+    (Term.caar t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
   simp [Term.caar]
 
-/-- Well-formedness of a call of the `CDAR` macro. -/
+/-- Validity of the arities in a call of the `CDAR` macro. -/
 @[simp]
-theorem Term.wellFormed_cdar (t : Term) :
-    (Term.cdar t).WellFormed initSig ↔ t.WellFormed initSig := by
+theorem Term.validArities_cdar (t : Term) :
+    (Term.cdar t).HasValidArities initialArityTable ↔
+    t.HasValidArities initialArityTable := by
   simp [Term.cdar]
 
 /--
-A `LET` is well-formed
-if the terms bound to the variables and the body are well-formed.
+A `LET` has valid arities
+if the terms bound to the variables and the body have valid arities.
 
-This theorem holds for every signature.
+This theorem holds for every arity table.
 The converse does not hold,
 because the body may not contain some of the variables.
 -/
 @[simp]
-theorem Term.wellFormed_let {binds : List (Symbol × Term)}
-                            {body : Term}
-                            {sig : Sig}
-                            (hbinds : ∀ bind ∈ binds, bind.2.WellFormed sig)
-                            (hbody : body.WellFormed sig)
-                            : (Term.let binds body).WellFormed sig := by
-  apply hbody.subst
+theorem Term.validArities_let
+    {binds : List (Symbol × Term)} {body : Term} {arities : ArityTable}
+    (hbinds : ∀ bind ∈ binds, bind.2.HasValidArities arities)
+    (hbody : body.HasValidArities arities) :
+    (Term.let binds body).HasValidArities arities := by
+  apply Term.validArities_subst hbody
   intro v t' h
   rw [Finmap.dlookup_list_toFinmap] at h
   have hmem := List.of_mem_dlookup h
@@ -638,50 +717,50 @@ theorem Term.wellFormed_let {binds : List (Symbol × Term)}
 --------------------------------------------------------------------------------
 
 /-!
-## Well-Formedness of Abbreviations for Formulas
+## Validity of Arities in Abbreviations for Formulas
 
-These theorems hold for every signature.
+These theorems hold for every arity table.
 -/
 
-/-- Well-formedness of a non-equality. -/
+/-- Validity of the arities in a non-equality. -/
 @[simp]
-theorem Formula.wellFormed_neq (lhs rhs : Term) (sig : Sig) :
-    (Formula.neq lhs rhs).WellFormed sig ↔
-    lhs.WellFormed sig ∧ rhs.WellFormed sig :=
+theorem Formula.validArities_neq (lhs rhs : Term) (arities : ArityTable) :
+    (Formula.neq lhs rhs).HasValidArities arities ↔
+    lhs.HasValidArities arities ∧ rhs.HasValidArities arities :=
   Iff.rfl
 
-/-- Well-formedness of a conjunction. -/
+/-- Validity of the arities in a conjunction. -/
 @[simp]
-theorem Formula.wellFormed_and (φ1 φ2 : Formula) (sig : Sig) :
-    (Formula.and φ1 φ2).WellFormed sig ↔
-    φ1.WellFormed sig ∧ φ2.WellFormed sig :=
+theorem Formula.validArities_and (φ1 φ2 : Formula) (arities : ArityTable) :
+    (Formula.and φ1 φ2).HasValidArities arities ↔
+    φ1.HasValidArities arities ∧ φ2.HasValidArities arities :=
   Iff.rfl
 
-/-- Well-formedness of an implication. -/
+/-- Validity of the arities in an implication. -/
 @[simp]
-theorem Formula.wellFormed_imp (φ1 φ2 : Formula) (sig : Sig) :
-    (Formula.imp φ1 φ2).WellFormed sig ↔
-    φ1.WellFormed sig ∧ φ2.WellFormed sig :=
+theorem Formula.validArities_imp (φ1 φ2 : Formula) (arities : ArityTable) :
+    (Formula.imp φ1 φ2).HasValidArities arities ↔
+    φ1.HasValidArities arities ∧ φ2.HasValidArities arities :=
   Iff.rfl
 
-/-- Well-formedness of an implication from a list of formulas. -/
+/-- Validity of the arities in an implication from a list of formulas. -/
 @[simp]
-theorem Formula.wellFormed_impList
-  (φs : List Formula) (φ : Formula) (sig : Sig)
-  : (Formula.impList φs φ).WellFormed sig ↔
-    (∀ ψ ∈ φs, ψ.WellFormed sig) ∧ φ.WellFormed sig := by
+theorem Formula.validArities_impList
+  (φs : List Formula) (φ : Formula) (arities : ArityTable)
+  : (Formula.impList φs φ).HasValidArities arities ↔
+    (∀ ψ ∈ φs, ψ.HasValidArities arities) ∧ φ.HasValidArities arities := by
   induction φs with
   | nil => simp [Formula.impList]
   | cons ψ φs ih =>
     simp only [Formula.impList, List.foldr_cons] at ih ⊢
     simp [ih, and_assoc]
 
-/-- Well-formedness of an equivalence. -/
+/-- Validity of the arities in an equivalence. -/
 @[simp]
-theorem Formula.wellFormed_iff (φ1 φ2 : Formula) (sig : Sig) :
-    (Formula.iff φ1 φ2).WellFormed sig ↔
-    φ1.WellFormed sig ∧ φ2.WellFormed sig := by
-  simp only [Formula.iff, Formula.wellFormed_and, Formula.wellFormed_imp]
+theorem Formula.validArities_iff (φ1 φ2 : Formula) (arities : ArityTable) :
+    (Formula.iff φ1 φ2).HasValidArities arities ↔
+    φ1.HasValidArities arities ∧ φ2.HasValidArities arities := by
+  simp only [Formula.iff, Formula.validArities_and, Formula.validArities_imp]
   constructor
   · exact fun h => h.1
   · exact fun h => ⟨h, h.2, h.1⟩
