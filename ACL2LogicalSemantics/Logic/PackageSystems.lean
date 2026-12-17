@@ -7,6 +7,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 --------------------------------------------------------------------------------
 
 import ACL2LogicalSemantics.Logic.Substitutions
+import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
 --------------------------------------------------------------------------------
 
@@ -74,6 +75,10 @@ def PackageSystem.toList (pkgsys : PackageSystem) : List Package :=
   match pkgsys with
   | empty => []
   | extend pkgsys' pkg => pkgsys'.toList ++ [pkg]
+
+/-- Turn a list of packages into a package system. -/
+def PackageSystem.fromList (pkgs : List Package) : PackageSystem :=
+  pkgs.foldl PackageSystem.extend PackageSystem.empty
 
 --------------------------------------------------------------------------------
 
@@ -182,6 +187,45 @@ def Substitution.HasValidSymbols
 
 /-!
 ## Initial Package System
+
+This is the package system associated to the empty history.
 -/
 
--- TODO
+/-- The `KEYWORD` package [PDL:A] [impl]. -/
+def keywordPackage : Package :=
+  { name := "KEYWORD".toList.map Char.toUInt8, imports := [] }
+
+/-- The `COMMON-LISP` package [PDL:A] [impl] (called `LISP` in [PDL]). -/
+def lispPackage : Package :=
+  { name := "COMMON-LISP".toList.map Char.toUInt8, imports := [] }
+
+/-- The `ACL2` package [PDL:A] [impl]. -/
+def acl2Package : Package :=
+  { name := "ACL2".toList.map Char.toUInt8,
+    imports := commonLispSymbolsFromMainLispPackage }
+
+/-- The `ACL2-INPUT-CHANNEL` package [PDL:A] [impl]. -/
+def acl2InputChannelPackage : Package :=
+  { name := "ACL2-INPUT-CHANNEL".toList.map Char.toUInt8, imports := [] }
+
+/-- The `ACL2-OUTPUT-CHANNEL` package [PDL:A] [impl]. -/
+def acl2OutputChannelPackage : Package :=
+  { name := "ACL2-OUTPUT-CHANNEL".toList.map Char.toUInt8, imports := [] }
+
+/--
+The initial package system.
+
+We only include the packages for which we have corresponding axioms
+(see `Axioms.lean`).
+[PDL:A] shows two more, and [impl] shows a few more;
+we may revise this definition, or perhaps make it parameterized
+over a choice of additional initial packages.
+-/
+def initialPackageSystem : PackageSystem :=
+  PackageSystem.fromList [
+    keywordPackage,
+    lispPackage,
+    acl2Package,
+    acl2InputChannelPackage,
+    acl2OutputChannelPackage
+  ]
