@@ -1,0 +1,174 @@
+/-
+Copyright (C) 2026 Kestrel Institute (http://www.kestrel.edu)
+License: 3-clause BSD (https://spdx.org/licenses/BSD-3-Clause.html)
+Author: Alessandro Coglio (www.alessandrocoglio.info)
+-/
+
+--------------------------------------------------------------------------------
+
+import ACL2LogicalSemantics.Logic.Substitutions
+
+--------------------------------------------------------------------------------
+
+/-!
+# Package Systems in the ACL2 Logic
+
+Our syntax defines symbols as unconstrained pairs of names (see `Symbol`),
+which is adequate to define provability (see `Provability.lean`).
+The package system associated to the history [PDL:2]
+causes, in effect, some of those symbols to be non-existent.
+For instance, there exists no symbol with package name `ACL2` and name `CONS`,
+because the `ACL2` package imports `CONS` from the `COMMON-LISP` package,
+and thus there is only a symbol with package name `COMMON-LISP` and name `CONS`.
+See [PDL:3.4].
+
+Separately we will formalize how the same symbol can be written differently,
+e.g. the symbol exemplified above can be equally written as
+`COMMON-LISP::CONS` and `ACL2::CONS`.
+Here we just formalize
+which symbols are valid (i.e. exist) given a package system
+(e.g. `COMMON-LISP::CONS` is valid but `ACL2::CONS` is not),
+extending that notion to (the symbols in) terms, formulas, and substitutions.
+-/
+
+--------------------------------------------------------------------------------
+
+namespace ACL2.Logic
+
+--------------------------------------------------------------------------------
+
+/-!
+## Packages and Package Systems
+-/
+
+/--
+Packages [PDL:3.4].
+
+A package consists of a package name and a list of imported symbols
+[PDL:2] [man:defpkg].
+The name is an ACL2 string, isomorphic to a list of bytes, as in `Symbol`.
+-/
+structure Package where
+  name : List UInt8
+  imports : List Symbol
+
+/--
+Package systems [PDL:2].
+
+A package system is a finite sequence of packages, in chronological order.
+We define this as its own datatype to facilitate recursive definitions.
+-/
+inductive PackageSystem where
+  | empty
+  | extend (system : PackageSystem) (package : Package)
+
+/-- Turn a package system into a list of packages. -/
+def PackageSystem.toList (pkgsys : PackageSystem) : List Package :=
+  match pkgsys with
+  | empty => []
+  | extend pkgsys' pkg => pkgsys'.toList ++ [pkg]
+
+--------------------------------------------------------------------------------
+
+/-!
+## Validity of Symbols
+-/
+
+/--
+Validity of symbols.
+
+A symbol consisting of a package name `P` and a name `N` is valid iff
+`P` names a package whose import list does not contain a symbol with name `N`.
+If `P` does not name a package,
+then there is no symbol whose package name is `P`.
+If `P` names a package whose import list contains a symbol with name `N`,
+it means that that symbol, whose package name is say `Q`,
+is imported into package `P`:
+thus writing `P::N` refers to the same symbol as `Q::N`,
+and there is no symbol consisting of package name `P` and name `N`.
+The fact that `Q` is different from `P` is expressed in `Package.IsValid`.
+-/
+def Symbol.IsValid (sym : Symbol) (pkgsys : PackageSystem) : Prop :=
+  ∃ pkg ∈ pkgsys.toList,
+    pkg.name = sym.pack ∧
+    sym.name ∉ pkg.imports.map (·.name)
+
+--------------------------------------------------------------------------------
+
+/-!
+## Validity of Packages and Package Systems
+-/
+
+/--
+Validity of a package.
+
+A package with the same name must not be already in the system,
+and the import list must consist of valid symbols in the system
+(prior to adding the package)
+with no duplicate names among the symbols.
+(In the example in the documentation of `Symbol.IsValid`,
+this ensures that `Q` and `P` differ.)
+-/
+def Package.IsValid (pkg : Package) (pkgsys : PackageSystem) : Prop :=
+  pkg.name ∉ pkgsys.toList.map (·.name) ∧
+  (pkg.imports.map (·.name)).Nodup ∧
+  ∀ sym ∈ pkg.imports, sym.IsValid pkgsys
+
+/--
+Validity of a package system.
+
+A package system is valid iff
+it is empty
+or it can be obtained by extending a valid package system with a valid package.
+-/
+def PackageSystem.IsValid (pkgsys : PackageSystem) : Prop :=
+  match pkgsys with
+  | empty => True
+  | extend pkgsys' pkg => pkgsys'.IsValid ∧ pkg.IsValid pkgsys'
+
+--------------------------------------------------------------------------------
+
+/-!
+## Validity of Symbols in Terms, Formulas, and Substitutions
+-/
+
+/--
+Validity of the symbols in a term.
+
+Every variable and function symbol must be valid.
+-/
+def Term.HasValidSymbols (t : Term) (pkgsys : PackageSystem) : Prop :=
+  match t with
+  | var v => v.IsValid pkgsys
+  | const _ => True
+  | call f args => f.IsValid pkgsys ∧
+    ∀ arg ∈ args, arg.HasValidSymbols pkgsys
+
+/--
+Validity of the symbols in a formula.
+
+Every term must have valid symbols.
+-/
+def Formula.HasValidSymbols (φ : Formula) (pkgsys : PackageSystem) : Prop :=
+  match φ with
+  | eq lhs rhs => lhs.HasValidSymbols pkgsys ∧ rhs.HasValidSymbols pkgsys
+  | not φ' => φ'.HasValidSymbols pkgsys
+  | or φ1 φ2 => φ1.HasValidSymbols pkgsys ∧ φ2.HasValidSymbols pkgsys
+
+/--
+Validity of the symbols in a substitution.
+
+Every variable in the domain must be a valid symbol,
+and the terms associated with them must have valid symbols.
+-/
+def Substitution.HasValidSymbols
+    (σ : Substitution) (pkgsys : PackageSystem) : Prop :=
+  ∀ v t, σ.lookup v = some t → v.IsValid pkgsys ∧ t.HasValidSymbols pkgsys
+
+--------------------------------------------------------------------------------
+
+/-!
+## Initial Package System
+-/
+
+-- TODO

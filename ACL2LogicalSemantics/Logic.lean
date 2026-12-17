@@ -12,6 +12,7 @@ import ACL2LogicalSemantics.Logic.Abbreviations
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 import ACL2LogicalSemantics.Logic.Axioms
 import ACL2LogicalSemantics.Logic.Provability
+import ACL2LogicalSemantics.Logic.PackageSystems
 import ACL2LogicalSemantics.Logic.Signatures
 import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
 import ACL2LogicalSemantics.Logic.AxiomsWellFormedness
