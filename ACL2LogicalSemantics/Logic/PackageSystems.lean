@@ -26,7 +26,8 @@ Separately we will formalize how the same symbol can be written differently,
 e.g. the symbol exemplified above can be equally written as
 `COMMON-LISP::CONS` and `ACL2::CONS`.
 Here we just formalize
-which symbols are valid (i.e. exist) given a package system
+which symbols are valid given a package system,
+i.e. which symbols the package system determines to exist
 (e.g. `COMMON-LISP::CONS` is valid but `ACL2::CONS` is not),
 extending that notion to (the symbols in) terms, formulas, and substitutions.
 -/
@@ -79,8 +80,13 @@ Validity of symbols.
 
 A symbol consisting of a package name `P` and a name `N` is valid iff
 `P` names a package whose import list does not contain a symbol with name `N`.
-If `P` does not name a package,
-then there is no symbol whose package name is `P`.
+If `P` does not name a package, the symbol is not valid,
+because the package system does not determine whether it exists:
+a package named `P`, added later, may import a symbol with name `N`.
+(The logic does have symbols whose package name is `P`,
+e.g. `(PKG-WITNESS P)` if `P` is a non-empty string,
+according to `axiomSymbolpPkgWitness`
+and `axiomSymbolPackageNamePkgWitnessName`.)
 If `P` names a package whose import list contains a symbol with name `N`,
 it means that that symbol, whose package name is say `Q`,
 is imported into package `P`:
