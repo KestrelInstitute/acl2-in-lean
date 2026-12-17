@@ -1019,5 +1019,5 @@ the `#guard` above checks that instead.
 -/
 def commonLispSymbolsFromMainLispPackage : List Symbol :=
   commonLispSymbolNames.map fun name =>
-    { pkgName := "COMMON-LISP".toList.map Char.toUInt8,
-      name := name.toList.map Char.toUInt8 }
+    { pkgName := "COMMON-LISP".toUTF8.data.toList,
+      name := name.toUTF8.data.toList }

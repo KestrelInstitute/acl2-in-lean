@@ -50,8 +50,8 @@ def Symbol.fromStrings
   (_packPrf : pack.all Char.isAscii := by simp [Char.isAscii])
   (_namePrf : name.all Char.isAscii := by simp [Char.isAscii])
   : Symbol :=
-  { pkgName := pack.toList.map Char.toUInt8,
-    name := name.toList.map Char.toUInt8 }
+  { pkgName := pack.toUTF8.data.toList,
+    name := name.toUTF8.data.toList }
 
 /--
 Build a symbol in the `COMMON-LISP` package
@@ -545,7 +545,7 @@ def Term.string (codes : List UInt8) : Term :=
 def Term.stringAscii (str : String)
                      (_prf : str.all Char.isAscii := by simp [Char.isAscii])
                      : Term :=
-  string (str.toList.map Char.toUInt8)
+  string str.toUTF8.data.toList
 
 /-- A quoted symbol. -/
 def Term.symbol (sym : Symbol) : Term :=

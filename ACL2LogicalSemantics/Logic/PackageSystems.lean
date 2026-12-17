@@ -223,24 +223,24 @@ This is the package system associated to the empty history.
 
 /-- The `KEYWORD` package [PDL:A] [impl]. -/
 def keywordPackage : Package :=
-  { name := "KEYWORD".toList.map Char.toUInt8, imports := [] }
+  { name := "KEYWORD".toUTF8.data.toList, imports := [] }
 
 /-- The `COMMON-LISP` package [PDL:A] [impl] (called `LISP` in [PDL]). -/
 def lispPackage : Package :=
-  { name := "COMMON-LISP".toList.map Char.toUInt8, imports := [] }
+  { name := "COMMON-LISP".toUTF8.data.toList, imports := [] }
 
 /-- The `ACL2` package [PDL:A] [impl]. -/
 def acl2Package : Package :=
-  { name := "ACL2".toList.map Char.toUInt8,
+  { name := "ACL2".toUTF8.data.toList,
     imports := commonLispSymbolsFromMainLispPackage }
 
 /-- The `ACL2-INPUT-CHANNEL` package [PDL:A] [impl]. -/
 def acl2InputChannelPackage : Package :=
-  { name := "ACL2-INPUT-CHANNEL".toList.map Char.toUInt8, imports := [] }
+  { name := "ACL2-INPUT-CHANNEL".toUTF8.data.toList, imports := [] }
 
 /-- The `ACL2-OUTPUT-CHANNEL` package [PDL:A] [impl]. -/
 def acl2OutputChannelPackage : Package :=
-  { name := "ACL2-OUTPUT-CHANNEL".toList.map Char.toUInt8, imports := [] }
+  { name := "ACL2-OUTPUT-CHANNEL".toUTF8.data.toList, imports := [] }
 
 /--
 The initial package system.
