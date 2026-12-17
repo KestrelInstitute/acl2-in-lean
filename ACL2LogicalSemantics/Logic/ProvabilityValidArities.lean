@@ -96,8 +96,7 @@ theorem Term.validArities_of_validArities_inductionBase
 
 /--
 The formula for an induction step has valid arities
-if its terms have valid arities
-and its substitutions map variables to terms with valid arities.
+if its terms and its substitutions have valid arities.
 
 The converse does not hold,
 because a substitution may map to a term with invalid arities
@@ -106,8 +105,7 @@ a variable that does not occur in the term to which it is applied.
 theorem Formula.validArities_inductionStep {p q : Term} {σs : List Substitution}
     (hp : p.HasValidArities initialArityTable)
     (hq : q.HasValidArities initialArityTable)
-    (hσs : ∀ σ ∈ σs, ∀ v t,
-             σ.lookup v = some t → t.HasValidArities initialArityTable) :
+    (hσs : ∀ σ ∈ σs, σ.HasValidArities initialArityTable) :
     (inductionStep p q σs).HasValidArities initialArityTable := by
   simp only [inductionStep, Formula.validArities_neq,
              Term.validArities_callImplies, Term.validArities_and,
@@ -118,8 +116,7 @@ theorem Formula.validArities_inductionStep {p q : Term} {σs : List Substitution
 
 /--
 The formulas for the induction steps have valid arities
-if their terms have valid arities
-and their substitutions map variables to terms with valid arities.
+if their terms and their substitutions have valid arities.
 -/
 theorem Formula.validArities_of_mem_inductionSteps
     {p : Term}
@@ -129,8 +126,7 @@ theorem Formula.validArities_of_mem_inductionSteps
     {φ : Formula}
     (hp : p.HasValidArities initialArityTable)
     (hqs : ∀ q ∈ qs, q.HasValidArities initialArityTable)
-    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, ∀ v t,
-              σ.lookup v = some t → t.HasValidArities initialArityTable)
+    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, σ.HasValidArities initialArityTable)
     (h : φ ∈ inductionSteps p qs σss lenProof) :
     φ.HasValidArities initialArityTable := by
   simp only [inductionSteps,
@@ -152,8 +148,7 @@ theorem Formula.validArities_inductionOrdinal (m : Term) :
 
 /--
 The formula for a measure condition of induction has valid arities
-if its terms have valid arities
-and its substitution maps variables to terms with valid arities.
+if its terms and its substitution have valid arities.
 
 The converse does not hold,
 because the substitution may map to a term with invalid arities
@@ -162,14 +157,13 @@ a variable that does not occur in the term to which it is applied.
 theorem Formula.validArities_inductionMeasure {m q : Term} {σ : Substitution}
     (hm : m.HasValidArities initialArityTable)
     (hq : q.HasValidArities initialArityTable)
-    (hσ : ∀ v t, σ.lookup v = some t → t.HasValidArities initialArityTable) :
+    (hσ : σ.HasValidArities initialArityTable) :
     (inductionMeasure m q σ).HasValidArities initialArityTable := by
   simp [inductionMeasure, hm, hq, Term.validArities_subst hm hσ]
 
 /--
 The formulas for the measure conditions of induction have valid arities
-if their terms have valid arities
-and their substitutions map variables to terms with valid arities.
+if their terms and their substitutions have valid arities.
 -/
 theorem Formula.validArities_of_mem_inductionMeasures
     {m : Term}
@@ -179,8 +173,7 @@ theorem Formula.validArities_of_mem_inductionMeasures
     {φ : Formula}
     (hm : m.HasValidArities initialArityTable)
     (hqs : ∀ q ∈ qs, q.HasValidArities initialArityTable)
-    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, ∀ v t,
-              σ.lookup v = some t → t.HasValidArities initialArityTable)
+    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, σ.HasValidArities initialArityTable)
     (h : φ ∈ inductionMeasures m qs σss lenProof) :
     φ.HasValidArities initialArityTable := by
   simp only [inductionMeasures, ← List.map_uncurry_zip_eq_zipWith,
@@ -209,8 +202,7 @@ with an additional premise in four of them:
 
 - In `expansion`, the added formula must have valid arities.
 
-- In `instantiation`,
-  the substitution must map variables to terms with valid arities.
+- In `instantiation`, the substitution must have valid arities.
 
 - In `equalityFunc`,
   the function must be in the arity table, with the given arity.
@@ -256,7 +248,7 @@ inductive IsTheoremIn (arities : ArityTable) (axioms : Finset Formula)
     IsTheoremIn arities axioms (.or (.not φ1) φ3) →
     IsTheoremIn arities axioms (.or φ2 φ3)
   | instantiation (φ : Formula) (σ : Substitution) :
-    (∀ v t, σ.lookup v = some t → t.HasValidArities arities) →
+    σ.HasValidArities arities →
     IsTheoremIn arities axioms φ →
     IsTheoremIn arities axioms (φ.subst σ)
   | equalityFunc (f : Symbol) (n : Nat) :

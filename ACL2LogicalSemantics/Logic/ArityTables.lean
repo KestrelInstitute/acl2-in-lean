@@ -19,7 +19,7 @@ import ACL2LogicalSemantics.Logic.Abbreviations
 An arity table [PDL:2] says how many arguments each function has.
 
 We formalize arity tables,
-and we define the conditions under which terms and formulas
+and we define the conditions under which terms, formulas, and substitutions
 are valid with respect to an arity table.
 We also define the arity table for the built-in functions
 mentioned in the axioms and inference rules.
@@ -53,7 +53,7 @@ abbrev ArityTable := Finmap (fun _ : Symbol => Nat)
 --------------------------------------------------------------------------------
 
 /-!
-## Validity of Arities in Terms and Formulas
+## Validity of Arities in Terms, Formulas, and Substitutions
 -/
 
 ----------------------------------------
@@ -86,6 +86,15 @@ def Formula.HasValidArities (φ : Formula) (arities : ArityTable) : Prop :=
   | eq lhs rhs => lhs.HasValidArities arities ∧ rhs.HasValidArities arities
   | not arg => arg.HasValidArities arities
   | or arg1 arg2 => arg1.HasValidArities arities ∧ arg2.HasValidArities arities
+
+/--
+Validity of the arities in a substitution.
+
+Every term associated with a variable in the domain must have valid arities.
+-/
+def Substitution.HasValidArities
+    (σ : Substitution) (arities : ArityTable) : Prop :=
+  ∀ v t, σ.lookup v = some t → t.HasValidArities arities
 
 ----------------------------------------
 
@@ -121,12 +130,12 @@ theorem Formula.validArities_or (arg1 arg2 : Formula) (arities : ArityTable) :
 
 /--
 Substitution preserves the validity of the arities in terms,
-if the substitution maps variables to terms with valid arities.
+if the substitution has valid arities.
 -/
 theorem Term.validArities_subst
     {t : Term} {arities : ArityTable} {σ : Substitution}
     (ht : t.HasValidArities arities)
-    (hσ : ∀ v t', σ.lookup v = some t' → t'.HasValidArities arities) :
+    (hσ : σ.HasValidArities arities) :
     (t.subst σ).HasValidArities arities := by
   induction t using Term.HasValidArities.induct with
   | case1 v =>
@@ -143,12 +152,12 @@ theorem Term.validArities_subst
 
 /--
 Substitution preserves the validity of the arities in formulas,
-if the substitution maps variables to terms with valid arities.
+if the substitution has valid arities.
 -/
 theorem Formula.validArities_subst
     {φ : Formula} {arities : ArityTable} {σ : Substitution}
     (hφ : φ.HasValidArities arities)
-    (hσ : ∀ v t, σ.lookup v = some t → t.HasValidArities arities) :
+    (hσ : σ.HasValidArities arities) :
     (φ.subst σ).HasValidArities arities := by
   induction φ with
   | eq lhs rhs =>
