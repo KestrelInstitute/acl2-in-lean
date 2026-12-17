@@ -7,7 +7,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 --------------------------------------------------------------------------------
 
 import ACL2LogicalSemantics.Logic.Provability
-import ACL2LogicalSemantics.Logic.Signatures
+import ACL2LogicalSemantics.Logic.ArityTables
 import ACL2LogicalSemantics.Logic.AbbreviationsWellFormedness
 import ACL2LogicalSemantics.Logic.AxiomsWellFormedness
 
