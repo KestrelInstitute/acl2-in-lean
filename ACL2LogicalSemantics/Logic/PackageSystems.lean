@@ -173,6 +173,16 @@ def PackageSystem.IsValid (pkgsys : PackageSystem) : Prop :=
   | empty => True
   | extend pkgsys' pkg => pkgsys'.IsValid ∧ pkg.IsValid pkgsys'
 
+----------------------------------------
+
+/-- A package without imports is valid if its name is new. -/
+theorem Package.isValid_of_imports_eq_nil
+    {pkg : Package} {pkgsys : PackageSystem}
+    (hname : pkg.name ∉ pkgsys.toList.map (·.name))
+    (himports : pkg.imports = []) :
+    pkg.IsValid pkgsys := by
+  simp [Package.IsValid, hname, himports]
+
 --------------------------------------------------------------------------------
 
 /-!
@@ -259,3 +269,102 @@ def initialPackageSystem : PackageSystem :=
     acl2InputChannelPackage,
     acl2OutputChannelPackage
   ]
+
+----------------------------------------
+
+/--
+Number denoted by a list of bytes, in base 256.
+
+We only use this to prove that lists of bytes are distinct,
+via numbers, with which Lean's kernel calculates efficiently.
+-/
+def bytesToNat (bytes : List UInt8) : Nat :=
+  bytes.foldl (fun acc b => acc * 256 + b.toNat) 0
+
+/--
+Check that the numbers in a list are distinct,
+and distinct from the numbers already seen,
+which are recorded as the bits set in the first argument.
+
+The number of steps of this check is linear in the length of the list,
+unlike a pairwise comparison of the elements of the list.
+-/
+def nodupFrom (seen : Nat) : List Nat → Bool
+  | [] => true
+  | k :: ks => !seen.testBit k && nodupFrom (seen ||| 1 <<< k) ks
+
+/--
+If the check `nodupFrom` succeeds,
+the numbers in the list are distinct, and none of them was already seen.
+-/
+theorem nodup_of_nodupFrom {seen : Nat} {ks : List Nat}
+    (h : nodupFrom seen ks = true) :
+    ks.Nodup ∧ ∀ k ∈ ks, seen.testBit k = false := by
+  induction ks generalizing seen with
+  | nil => simp
+  | cons k ks ih =>
+    simp only [nodupFrom, Bool.and_eq_true, Bool.not_eq_true'] at h
+    obtain ⟨hnodup, hbits⟩ := ih h.2
+    refine ⟨List.nodup_cons.mpr ⟨fun hmem => ?_, hnodup⟩, ?_⟩
+    · have := hbits k hmem
+      simp [Nat.testBit_or, Nat.one_shiftLeft] at this
+    · intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact h.1
+      · have := hbits x hx
+        simp only [Nat.testBit_or, Bool.or_eq_false_iff] at this
+        exact this.1
+
+----------------------------------------
+
+/--
+No two imports of the `ACL2` package have the same name.
+
+The proof is by evaluation in Lean's kernel.
+A pairwise comparison of the 973 names takes about a minute there.
+So we turn each name into a number with `bytesToNat`,
+we reduce the numbers modulo 49485,
+and we check that the results are distinct with `nodupFrom`,
+which takes about two seconds;
+distinct results imply distinct names.
+The modulus keeps small the numbers whose bits record the results:
+we found it by search, as the smallest one that keeps the results distinct.
+The proof does not rely on how we found it,
+because a modulus that did not keep the results distinct
+would make the check fail.
+-/
+theorem nodup_map_name_imports_acl2Package :
+    (acl2Package.imports.map (·.name)).Nodup := by
+  have h : nodupFrom 0
+      (((acl2Package.imports.map (·.name)).map bytesToNat).map
+        (· % 49485)) = true := by
+    decide +kernel
+  exact ((nodup_of_nodupFrom h).1.of_map _).of_map _
+
+/--
+The initial package system is valid.
+
+The four packages without imports are valid
+because their names differ from the ones of the preceding packages.
+So is the `ACL2` package, because in addition
+its imports have distinct names,
+and they are symbols of the `COMMON-LISP` package, which has no imports.
+-/
+theorem PackageSystem.isValid_initialPackageSystem :
+    initialPackageSystem.IsValid := by
+  have h : initialPackageSystem =
+      ((((PackageSystem.empty.extend keywordPackage).extend
+        lispPackage).extend acl2Package).extend
+        acl2InputChannelPackage).extend acl2OutputChannelPackage := rfl
+  simp only [h, PackageSystem.IsValid, true_and]
+  refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
+  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
+  · refine ⟨by decide, nodup_map_name_imports_acl2Package, fun sym hsym => ?_⟩
+    simp only [acl2Package, commonLispSymbolsFromMainLispPackage,
+               List.mem_map] at hsym
+    obtain ⟨name, -, rfl⟩ := hsym
+    exact ⟨lispPackage, by simp [PackageSystem.toList], rfl,
+           by simp [lispPackage]⟩
+  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
+  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
