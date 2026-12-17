@@ -151,7 +151,8 @@ def Term.HasValidSymbols (t : Term) (pkgsys : PackageSystem) : Prop :=
   match t with
   | var v => v.IsValid pkgsys
   | const _ => True
-  | call f args => f.IsValid pkgsys ∧
+  | call f args =>
+    f.IsValid pkgsys ∧
     ∀ arg ∈ args, arg.HasValidSymbols pkgsys
 
 /--
