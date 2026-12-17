@@ -20,7 +20,7 @@ with respect to the initial arity table.
 
 The axioms are built using abbreviations in `Abbreviations.lean`.
 Thus, the proofs unfold the axioms,
-and then use the theorems in `AbbreviationsWellFormedness.lean`
+and then use the theorems in `AbbreviationsValidArities.lean`
 about the validity of the arities in the abbreviations.
 The proofs do not expand the abbreviations into the logic syntax;
 in particular, they do not expand
