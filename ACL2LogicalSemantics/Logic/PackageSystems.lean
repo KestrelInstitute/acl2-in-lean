@@ -28,7 +28,8 @@ e.g. the symbol exemplified above can be equally written as
 Here we just formalize
 which symbols are valid given a package system,
 i.e. which symbols the package system determines to exist
-(e.g. `COMMON-LISP::CONS` is valid but `ACL2::CONS` is not),
+(e.g. the symbol with package name `COMMON-LISP` and name `CONS` is valid
+but the symbol with package name `ACL2` and name `CONS` is not),
 extending that notion to (the symbols in) terms, formulas, and substitutions.
 -/
 
