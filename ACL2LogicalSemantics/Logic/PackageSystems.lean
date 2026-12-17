@@ -56,6 +56,7 @@ The name is an ACL2 string, isomorphic to a list of bytes, as in `Symbol`.
 structure Package where
   name : List UInt8
   imports : List Symbol
+deriving DecidableEq
 
 /--
 Package systems [PDL:2].
@@ -66,6 +67,7 @@ We define this as its own datatype to facilitate recursive definitions.
 inductive PackageSystem where
   | empty
   | extend (system : PackageSystem) (package : Package)
+deriving DecidableEq
 
 /-- Turn a package system into a list of packages. -/
 def PackageSystem.toList (pkgsys : PackageSystem) : List Package :=
