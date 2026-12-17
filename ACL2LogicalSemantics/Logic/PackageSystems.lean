@@ -137,7 +137,7 @@ The fact that `Q` is different from `P` is expressed in `Package.IsValid`.
 -/
 def Symbol.IsValid (sym : Symbol) (pkgsys : PackageSystem) : Prop :=
   ∃ pkg ∈ pkgsys.toList,
-    pkg.name = sym.pack ∧
+    pkg.name = sym.pkgName ∧
     sym.name ∉ pkg.imports.map (·.name)
 
 --------------------------------------------------------------------------------

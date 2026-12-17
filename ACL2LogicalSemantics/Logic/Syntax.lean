@@ -65,7 +65,7 @@ the strings that form the package and symbol names.
 (Lean's strings are Unicode, so not quite isomorphic to lists of bytes.)
 -/
 structure Symbol where
-  pack : List UInt8
+  pkgName : List UInt8
   name : List UInt8
 deriving DecidableEq
 

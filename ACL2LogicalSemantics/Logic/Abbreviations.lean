@@ -50,7 +50,7 @@ def Symbol.fromStrings
   (_packPrf : pack.all Char.isAscii := by simp [Char.isAscii])
   (_namePrf : name.all Char.isAscii := by simp [Char.isAscii])
   : Symbol :=
-  { pack := pack.toList.map Char.toUInt8,
+  { pkgName := pack.toList.map Char.toUInt8,
     name := name.toList.map Char.toUInt8 }
 
 /--
@@ -550,7 +550,7 @@ def Term.stringAscii (str : String)
 /-- A quoted symbol. -/
 def Term.symbol (sym : Symbol) : Term :=
   callInternInPackageOfSymbol (string sym.name)
-                              (callPkgWitness (string sym.pack))
+                              (callPkgWitness (string sym.pkgName))
 
 /-- The symbol `T`. -/
 def symT : Term :=
