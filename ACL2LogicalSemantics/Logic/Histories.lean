@@ -114,8 +114,8 @@ inductive History where
 deriving DecidableEq
 
 /-- Turn a history into a list of events. -/
-def History.toList (hist' : History) : List Event :=
-  match hist' with
+def History.toList (hist : History) : List Event :=
+  match hist with
   | empty => []
   | extend hist' event => hist'.toList ++ [event]
 
