@@ -58,7 +58,8 @@ whose validity depends on the name and on the package system.
 
 We do not prove a theorem for `varNameNum` for now.
 That abbreviation is only used in the equality axioms for functions
-(see `Provability.lean`).
+(see `Provability.lean`),
+whose variable symbols are shown to be valid in `ProvabilityValidSymbols.lean`.
 
 We do not prove theorems for the abbreviations for specific variables,
 such as `varX`:

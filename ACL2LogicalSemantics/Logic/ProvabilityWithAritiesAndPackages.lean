@@ -40,8 +40,7 @@ as proved in `ArityTablesValidSymbols.lean`.
 We prove that the theorems of this predicate
 are also theorems according to `IsTheorem`.
 In `ProvabilityValidArities.lean` we prove that they have valid arities,
-under suitable conditions.
-We plan to prove that they also have valid symbols,
+and in `ProvabilityValidSymbols.lean` that they have valid symbols,
 under suitable conditions.
 -/
 
@@ -81,12 +80,11 @@ The other inference rules need no additional premises
 to preserve the validity of the arities:
 their conclusions are axioms,
 or are built from formulas and terms that occur in their premises.
-The same should apply to the validity of the variable symbols,
+The same applies to the validity of the variable symbols,
 for which also `equalityFunc` needs no additional premise:
 its formula only has the variables `X1`, ..., `Xn`, `Y1`, ..., `Yn`
 in the `ACL2` package,
-which should be valid in every package system that includes the initial one.
-We plan to prove that.
+which are valid in every package system that includes the initial one.
 -/
 inductive IsTheoremIn (arities : ArityTable)
                       (pkgsys : PackageSystem)
