@@ -148,6 +148,22 @@ instance (sym : Symbol) (pkgsys : PackageSystem) :
   unfold Symbol.IsValid
   infer_instance
 
+----------------------------------------
+
+/--
+Monotonicity of the validity of symbols with respect to package systems.
+
+A valid symbol remains valid when the package system is extended:
+if the packages of `pkgsys1` are also packages of `pkgsys2`,
+every symbol that is valid in `pkgsys1` is also valid in `pkgsys2`.
+-/
+theorem Symbol.isValid_mono {sym : Symbol} {pkgsys1 pkgsys2 : PackageSystem}
+    (hsub : pkgsys1.toList ⊆ pkgsys2.toList)
+    (h : sym.IsValid pkgsys1) :
+    sym.IsValid pkgsys2 := by
+  obtain ⟨pkg, hmem, hname, himports⟩ := h
+  exact ⟨pkg, hsub hmem, hname, himports⟩
+
 --------------------------------------------------------------------------------
 
 /-!
@@ -356,6 +372,48 @@ theorem Formula.validVariableSymbols_subst
            Term.validVariableSymbols_subst hφ.2 hσ⟩
   | not arg ih => exact ih hφ
   | or arg1 arg2 ih1 ih2 => exact ⟨ih1 hφ.1, ih2 hφ.2⟩
+
+/--
+Monotonicity of the validity of the variable symbols in terms
+with respect to package systems.
+
+A term with valid variable symbols remains valid
+when the package system is extended:
+if the packages of `pkgsys1` are also packages of `pkgsys2`,
+every term that is valid in `pkgsys1` is also valid in `pkgsys2`.
+-/
+theorem Term.validVariableSymbols_mono
+    {t : Term} {pkgsys1 pkgsys2 : PackageSystem}
+    (hsub : pkgsys1.toList ⊆ pkgsys2.toList)
+    (h : t.HasValidVariableSymbols pkgsys1) :
+    t.HasValidVariableSymbols pkgsys2 := by
+  induction t using Term.HasValidVariableSymbols.induct with
+  | case1 v =>
+    simp only [Term.HasValidVariableSymbols] at h ⊢
+    exact Symbol.isValid_mono hsub h
+  | case2 c => simp
+  | case3 f args ih =>
+    simp only [Term.HasValidVariableSymbols] at h ⊢
+    exact fun arg harg => ih arg harg (h arg harg)
+
+/--
+Monotonicity of the validity of the variable symbols in formulas
+with respect to package systems.
+
+A formula with valid variable symbols remains valid
+when the package system is extended,
+in the same sense as for terms.
+-/
+theorem Formula.validVariableSymbols_mono
+    {φ : Formula} {pkgsys1 pkgsys2 : PackageSystem}
+    (hsub : pkgsys1.toList ⊆ pkgsys2.toList)
+    (h : φ.HasValidVariableSymbols pkgsys1) :
+    φ.HasValidVariableSymbols pkgsys2 := by
+  induction φ with
+  | eq lhs rhs => exact ⟨Term.validVariableSymbols_mono hsub h.1,
+                         Term.validVariableSymbols_mono hsub h.2⟩
+  | not arg ih => exact ih h
+  | or arg1 arg2 ih1 ih2 => exact ⟨ih1 h.1, ih2 h.2⟩
 
 --------------------------------------------------------------------------------
 
