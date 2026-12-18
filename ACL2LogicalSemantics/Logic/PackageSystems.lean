@@ -6,6 +6,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
+import ACL2LogicalSemantics.Logic.Variables
 import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
 
@@ -452,6 +453,37 @@ theorem Substitution.validVariableSymbols_of_validSymbols
   intro v t h
   exact ⟨(hσ v t h).1,
          Term.validVariableSymbols_of_validSymbols (hσ v t h).2⟩
+
+----------------------------------------
+
+/-- A term has valid variable symbols iff all its variables are valid. -/
+theorem Term.validVariableSymbols_iff_forall_mem_variables
+    (t : Term) (pkgsys : PackageSystem) :
+    t.HasValidVariableSymbols pkgsys ↔ ∀ v ∈ t.variables, v.IsValid pkgsys := by
+  induction t using Term.HasValidVariableSymbols.induct with
+  | case1 v => simp
+  | case2 c => simp
+  | case3 f args ih =>
+    simp only [Term.HasValidVariableSymbols, Term.mem_variables_call]
+    constructor
+    · rintro h v ⟨arg, harg, hv⟩
+      exact (ih arg harg).mp (h arg harg) v hv
+    · intro h arg harg
+      exact (ih arg harg).mpr (fun v hv => h v ⟨arg, harg, hv⟩)
+
+/-- A formula has valid variable symbols iff all its variables are valid. -/
+theorem Formula.validVariableSymbols_iff_forall_mem_variables
+    (φ : Formula) (pkgsys : PackageSystem) :
+    φ.HasValidVariableSymbols pkgsys ↔ ∀ v ∈ φ.variables, v.IsValid pkgsys := by
+  induction φ with
+  | eq lhs rhs =>
+    simp only [Formula.validVariableSymbols_eq, Formula.variables_eq,
+               Term.validVariableSymbols_iff_forall_mem_variables,
+               Finset.forall_mem_union]
+  | not arg ih => exact ih
+  | or arg1 arg2 ih1 ih2 =>
+    simp only [Formula.validVariableSymbols_or, Formula.variables_or, ih1, ih2,
+               Finset.forall_mem_union]
 
 --------------------------------------------------------------------------------
 
