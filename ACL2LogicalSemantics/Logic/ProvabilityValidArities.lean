@@ -179,7 +179,7 @@ theorem Formula.validArities_of_mem_inductionMeasures
 -/
 
 /--
-A theorem within an arity table has valid arities,
+A theorem within an arity table and a package system has valid arities,
 if the axioms have valid arities
 and the arity table includes the initial arity table.
 
@@ -189,11 +189,12 @@ and thus in every arity table that includes it.
 -/
 theorem IsTheoremIn.validArities
     {arities : ArityTable}
+    {pkgsys : PackageSystem}
     {axioms : Finset Formula}
     {φ : Formula}
     (harities : initialArityTable.entries ⊆ arities.entries)
     (haxioms : ∀ ψ ∈ axioms, ψ.HasValidArities arities)
-    (h : IsTheoremIn arities axioms φ) :
+    (h : IsTheoremIn arities pkgsys axioms φ) :
     φ.HasValidArities arities := by
   induction h with
   | fromAxiom φ hmem => exact haxioms φ hmem
@@ -203,12 +204,12 @@ theorem IsTheoremIn.validArities
   | fromBuiltinTermAxiom t hmem =>
     apply Formula.validArities_mono harities
     exact Formula.validArities_neq_constNil_of_mem_termAxioms hmem
-  | propositional φ hφ => exact ⟨hφ, hφ⟩
-  | expansion φ1 φ2 hφ1 _ ih => exact ⟨hφ1, ih⟩
+  | propositional φ hφ _ => exact ⟨hφ, hφ⟩
+  | expansion φ1 φ2 hφ1 _ _ ih => exact ⟨hφ1, ih⟩
   | contraction φ _ ih => exact ih.1
   | associativity φ1 φ2 φ3 _ ih => exact ⟨⟨ih.1, ih.2.1⟩, ih.2.2⟩
   | cut φ1 φ2 φ3 _ _ ih1 ih2 => exact ⟨ih1.2, ih2.2⟩
-  | instantiation φ σ hσ _ ih => exact Formula.validArities_subst ih hσ
+  | instantiation φ σ hσ _ _ ih => exact Formula.validArities_subst ih hσ
   | equalityFunc f n hf =>
     exact (Formula.validArities_axiomSchemaEqualityForFunctions f n _).mpr hf
   | induction p qs σss m lenProof _ _ _ _ ihBase _ _ _ =>
