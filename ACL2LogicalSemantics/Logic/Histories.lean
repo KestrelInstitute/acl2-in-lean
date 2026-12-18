@@ -8,6 +8,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 import ACL2LogicalSemantics.Logic.Syntax
 import ACL2LogicalSemantics.Logic.ArityTables
+import ACL2LogicalSemantics.Logic.PackageSystems
 
 --------------------------------------------------------------------------------
 
@@ -24,6 +25,12 @@ starting with the initial arity table `initialArityTable`,
 each event in the history may extend the arity table,
 provided that the extension is compatible with the previous arity table.
 This compatibility is ensured via the admissibility conditions on events.
+
+A history also determines a package system (see `PackageSystems.lean`):
+starting with the initial package system `initialPackageSystem`,
+each event in the history may extend the package system,
+provided that the extension is compatible with the previous package system.
+This compatibility is ensured via the admissibility conditions on events.
 -/
 
 --------------------------------------------------------------------------------
@@ -34,6 +41,9 @@ namespace ACL2.Logic
 
 /-!
 ## Events
+
+We formalize events,
+and how they extend the arity table and the package system.
 -/
 
 /--
@@ -58,9 +68,24 @@ because the only kind of event that we model is the addition of an axiom,
 which does not extend the arity table.
 -/
 def Event.extendArityTable
-    (e : Event) (arities : ArityTable) : Option ArityTable :=
-  match e with
+    (event : Event) (arities : ArityTable) : Option ArityTable :=
+  match event with
   | .axiom _ => some arities
+  -- TODO: handle more events
+
+/--
+Extend a package system according to an event.
+
+This returns `none` if the event provides an incompatible extension.
+
+For now this just returns the same package system,
+because the only kind of event that we model is the addition of an axiom,
+which does not extend the package system.
+-/
+def Event.extendPackageSystem
+    (event : Event) (pkgsys : PackageSystem) : Option PackageSystem :=
+  match event with
+  | .axiom _ => some pkgsys
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
@@ -73,6 +98,7 @@ def Event.extendArityTable
 Histories [PDL:2].
 
 A history is a finite sequence of events, in chronological order.
+We define this as its own datatype to facilitate recursive definitions.
 
 Similarly to our definition of terms and formulas,
 this definition of history does not include
@@ -82,8 +108,18 @@ these will be formalized separately.
 -/
 inductive History where
   | empty
-  | extend (hist : History) (event : Event)
+  | extend (history : History) (event : Event)
 deriving DecidableEq
+
+/-- Turns a history into a list of events. -/
+def History.toList (hist : History) : List Event :=
+  match hist with
+  | empty => []
+  | extend hist event => hist.toList ++ [event]
+
+/-- Turn a list of events into a history. -/
+def History.ofList (events : List Event) : History :=
+  events.foldl History.extend History.empty
 
 /--
 Arity table determined by a history.
@@ -94,4 +130,15 @@ Each event may extend the arity table.
 def History.arityTable (hist : History) : Option ArityTable :=
   match hist with
   | empty => some initialArityTable
-  | extend hist event => hist.arityTable.bind event.extendArityTable
+  | extend hist' event => hist'.arityTable.bind event.extendArityTable
+
+/--
+Package system determined by a history.
+
+The empty history determines the initial package system.
+Each event may extend the package system.
+-/
+def History.packageSystem (hist : History) : Option PackageSystem :=
+  match hist with
+  | empty => some initialPackageSystem
+  | extend hist' event => hist'.packageSystem.bind event.extendPackageSystem
