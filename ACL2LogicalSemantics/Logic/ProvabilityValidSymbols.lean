@@ -136,13 +136,25 @@ theorem Formula.validVariableSymbols_axiomSchemaEqualityForFunctions
 
 /-!
 ## Validity of Variable Symbols in the Induction Formulas
+
+These theorems hold for every package system.
 -/
 
 /--
-If the formula for the base case of induction has valid variable symbols,
-so does the term `p` that the induction rule derives.
+Validity of the variable symbols in
+the formula for the base case of induction.
+-/
+@[simp]
+theorem Formula.validVariableSymbols_inductionBase
+    (p : Term) (qs : List Term) (pkgsys : PackageSystem) :
+    (inductionBase p qs).HasValidVariableSymbols pkgsys ↔
+    p.HasValidVariableSymbols pkgsys ∧
+    ∀ q ∈ qs, q.HasValidVariableSymbols pkgsys := by
+  simp [inductionBase, and_comm]
 
-This holds for every package system,
+/--
+If the formula for the base case of induction has valid variable symbols,
+so does the term `p` that the induction rule derives,
 because `p` is an argument of a function call in the formula.
 -/
 theorem Term.validVariableSymbols_of_validVariableSymbols_inductionBase
@@ -154,6 +166,103 @@ theorem Term.validVariableSymbols_of_validVariableSymbols_inductionBase
              Formula.validVariableSymbols_neq,
              Term.HasValidVariableSymbols] at h
   exact h.1 p (by simp)
+
+/--
+The formula for an induction step has valid variable symbols
+if its terms and its substitutions have valid variable symbols.
+
+The converse does not hold,
+because a substitution may map to a term with invalid variable symbols
+a variable that does not occur in the term to which it is applied.
+-/
+theorem Formula.validVariableSymbols_inductionStep
+    {p q : Term} {σs : List Substitution} {pkgsys : PackageSystem}
+    (hp : p.HasValidVariableSymbols pkgsys)
+    (hq : q.HasValidVariableSymbols pkgsys)
+    (hσs : ∀ σ ∈ σs, σ.HasValidVariableSymbols pkgsys) :
+    (inductionStep p q σs).HasValidVariableSymbols pkgsys := by
+  simp only [inductionStep, Formula.validVariableSymbols_neq,
+             Term.validVariableSymbols_callImplies,
+             Term.validVariableSymbols_and, Term.validVariableSymbols_const,
+             and_true, List.forall_mem_cons, List.mem_map,
+             forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  exact ⟨⟨hq, fun σ hσ => Term.validVariableSymbols_subst hp (hσs σ hσ)⟩, hp⟩
+
+/--
+The formulas for the induction steps have valid variable symbols
+if their terms and their substitutions have valid variable symbols.
+-/
+theorem Formula.validVariableSymbols_of_mem_inductionSteps
+    {p : Term}
+    {qs : List Term}
+    {σss : List (List Substitution)}
+    {lenProof : qs.length = σss.length}
+    {φ : Formula}
+    {pkgsys : PackageSystem}
+    (hp : p.HasValidVariableSymbols pkgsys)
+    (hqs : ∀ q ∈ qs, q.HasValidVariableSymbols pkgsys)
+    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, σ.HasValidVariableSymbols pkgsys)
+    (h : φ ∈ inductionSteps p qs σss lenProof) :
+    φ.HasValidVariableSymbols pkgsys := by
+  simp only [inductionSteps,
+             ← List.map_uncurry_zip_eq_zipWith,
+             List.mem_map] at h
+  obtain ⟨⟨q, σs⟩, hmem, rfl⟩ := h
+  have ⟨hq, hσs⟩ := List.of_mem_zip hmem
+  exact Formula.validVariableSymbols_inductionStep hp (hqs q hq) (hσss σs hσs)
+
+/--
+Validity of the variable symbols in
+the formula for the ordinal condition of induction.
+-/
+@[simp]
+theorem Formula.validVariableSymbols_inductionOrdinal
+    (m : Term) (pkgsys : PackageSystem) :
+    (inductionOrdinal m).HasValidVariableSymbols pkgsys ↔
+    m.HasValidVariableSymbols pkgsys := by
+  simp [inductionOrdinal]
+
+/--
+The formula for a measure condition of induction has valid variable symbols
+if its terms and its substitution have valid variable symbols.
+
+The converse does not hold,
+because the substitution may map to a term with invalid variable symbols
+a variable that does not occur in the term to which it is applied.
+-/
+theorem Formula.validVariableSymbols_inductionMeasure
+    {m q : Term} {σ : Substitution} {pkgsys : PackageSystem}
+    (hm : m.HasValidVariableSymbols pkgsys)
+    (hq : q.HasValidVariableSymbols pkgsys)
+    (hσ : σ.HasValidVariableSymbols pkgsys) :
+    (inductionMeasure m q σ).HasValidVariableSymbols pkgsys := by
+  simp [inductionMeasure, hm, hq, Term.validVariableSymbols_subst hm hσ]
+
+/--
+The formulas for the measure conditions of induction
+have valid variable symbols
+if their terms and their substitutions have valid variable symbols.
+-/
+theorem Formula.validVariableSymbols_of_mem_inductionMeasures
+    {m : Term}
+    {qs : List Term}
+    {σss : List (List Substitution)}
+    {lenProof : qs.length = σss.length}
+    {φ : Formula}
+    {pkgsys : PackageSystem}
+    (hm : m.HasValidVariableSymbols pkgsys)
+    (hqs : ∀ q ∈ qs, q.HasValidVariableSymbols pkgsys)
+    (hσss : ∀ σs ∈ σss, ∀ σ ∈ σs, σ.HasValidVariableSymbols pkgsys)
+    (h : φ ∈ inductionMeasures m qs σss lenProof) :
+    φ.HasValidVariableSymbols pkgsys := by
+  simp only [inductionMeasures, ← List.map_uncurry_zip_eq_zipWith,
+             List.mem_flatten, List.mem_map] at h
+  obtain ⟨_, ⟨⟨q, σs⟩, hmem, rfl⟩, hφ⟩ := h
+  have ⟨hq, hσs⟩ := List.of_mem_zip hmem
+  simp only [Function.uncurry, List.mem_map] at hφ
+  obtain ⟨σ, hσ, rfl⟩ := hφ
+  exact Formula.validVariableSymbols_inductionMeasure
+    hm (hqs q hq) (hσss σs hσs σ hσ)
 
 --------------------------------------------------------------------------------
 
