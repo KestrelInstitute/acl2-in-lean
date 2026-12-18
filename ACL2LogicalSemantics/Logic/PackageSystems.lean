@@ -223,6 +223,49 @@ def Substitution.HasValidSymbols
     (σ : Substitution) (pkgsys : PackageSystem) : Prop :=
   ∀ v t, σ.lookup v = some t → v.IsValid pkgsys ∧ t.HasValidSymbols pkgsys
 
+----------------------------------------
+
+/--
+Validity of the variable symbols in a term.
+
+Every variable symbol must be valid.
+The function symbols are not constrained:
+their validity should follow from the validity of the arities in the term
+with respect to an arity table with valid symbols
+(see `ArityTablesValidSymbols.lean`);
+we plan to prove that.
+-/
+def Term.HasValidVariableSymbols (t : Term) (pkgsys : PackageSystem) : Prop :=
+  match t with
+  | var v => v.IsValid pkgsys
+  | const _ => True
+  | call _ args => ∀ arg ∈ args, arg.HasValidVariableSymbols pkgsys
+
+/--
+Validity of the variable symbols in a formula.
+
+Every term must have valid variable symbols.
+-/
+def Formula.HasValidVariableSymbols
+    (φ : Formula) (pkgsys : PackageSystem) : Prop :=
+  match φ with
+  | eq lhs rhs =>
+    lhs.HasValidVariableSymbols pkgsys ∧ rhs.HasValidVariableSymbols pkgsys
+  | not φ' => φ'.HasValidVariableSymbols pkgsys
+  | or φ1 φ2 =>
+    φ1.HasValidVariableSymbols pkgsys ∧ φ2.HasValidVariableSymbols pkgsys
+
+/--
+Validity of the variable symbols in a substitution.
+
+Every variable in the domain must be a valid symbol,
+and the terms associated with them must have valid variable symbols.
+-/
+def Substitution.HasValidVariableSymbols
+    (σ : Substitution) (pkgsys : PackageSystem) : Prop :=
+  ∀ v t,
+    σ.lookup v = some t → v.IsValid pkgsys ∧ t.HasValidVariableSymbols pkgsys
+
 --------------------------------------------------------------------------------
 
 /-!
