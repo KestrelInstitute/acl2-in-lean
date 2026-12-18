@@ -15,6 +15,7 @@ import ACL2LogicalSemantics.Logic.Provability
 import ACL2LogicalSemantics.Logic.PackageSystems
 import ACL2LogicalSemantics.Logic.ArityTables
 import ACL2LogicalSemantics.Logic.ArityTablesValidSymbols
+import ACL2LogicalSemantics.Logic.ProvabilityWithAritiesAndPackages
 import ACL2LogicalSemantics.Logic.AbbreviationsValidArities
 import ACL2LogicalSemantics.Logic.AxiomsValidArities
 import ACL2LogicalSemantics.Logic.ProvabilityValidArities
