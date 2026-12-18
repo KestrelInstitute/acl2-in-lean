@@ -142,6 +142,12 @@ def Symbol.IsValid (sym : Symbol) (pkgsys : PackageSystem) : Prop :=
     pkg.name = sym.pkgName ∧
     sym.name ∉ pkg.imports.map (·.name)
 
+/-- The validity of symbols is decidable. -/
+instance (sym : Symbol) (pkgsys : PackageSystem) :
+    Decidable (sym.IsValid pkgsys) := by
+  unfold Symbol.IsValid
+  infer_instance
+
 --------------------------------------------------------------------------------
 
 /-!
