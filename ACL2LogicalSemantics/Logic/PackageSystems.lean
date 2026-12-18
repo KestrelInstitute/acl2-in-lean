@@ -191,10 +191,9 @@ theorem Package.isValid_of_imports_eq_nil
 Besides the notion that all (i.e. both variable and function) symbols are valid,
 we also introduce the notion that just the variable symbols are valid.
 The reason is that the validity of the function symbols
-should follow from the validity of the arities
-with respect to an arity table with valid symbols
-(see `ArityTablesValidSymbols.lean`);
-we plan to prove that.
+follows from the validity of the arities
+with respect to an arity table with valid symbols,
+as proved in `ArityTablesValidSymbols.lean`.
 -/
 
 ----------------------------------------
