@@ -16,7 +16,9 @@ import ACL2LogicalSemantics.Logic.PackageSystems
 
 Arity tables contain function symbols,
 which must be valid according to the package system.
-Here we define this symbol validity notion applied to arity tables.
+Here we define this symbol validity notion applied to arity tables,
+and we prove that the initial arity table has valid symbols
+in the initial package system.
 
 We also prove that, given an arity table with valid symbols,
 terms, formulas, and substitutions with valid arities
@@ -39,6 +41,19 @@ namespace ACL2.Logic
 def ArityTable.HasValidSymbols
     (arities : ArityTable) (pkgsys : PackageSystem) : Prop :=
   ∀ f ∈ arities, f.IsValid pkgsys
+
+----------------------------------------
+
+/--
+The initial arity table has valid symbols in the initial package system.
+
+The theorem is proved by evaluation in Lean's kernel,
+which checks the validity of each function symbol in the table.
+-/
+theorem ArityTable.validSymbols_initialArityTable :
+    initialArityTable.HasValidSymbols initialPackageSystem := by
+  unfold ArityTable.HasValidSymbols
+  decide +kernel
 
 --------------------------------------------------------------------------------
 
