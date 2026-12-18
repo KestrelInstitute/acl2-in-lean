@@ -7,6 +7,7 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 --------------------------------------------------------------------------------
 
 import ACL2LogicalSemantics.Logic.Syntax
+import ACL2LogicalSemantics.Logic.Variables
 import ACL2LogicalSemantics.Logic.Substitutions
 import ACL2LogicalSemantics.Logic.Abbreviations
 import ACL2LogicalSemantics.Logic.CommonLispSymbols
