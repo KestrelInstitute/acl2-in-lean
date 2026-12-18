@@ -1,6 +1,9 @@
 name = "acl2"
 version = "0.1.0"
 defaultTargets = ["ACL2LogicalSemantics"]
+# Our files do not use the module system, unlike Mathlib:
+# this avoids a warning for each import of Mathlib in our files.
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false
