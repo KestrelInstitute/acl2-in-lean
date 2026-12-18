@@ -59,21 +59,6 @@ inductive Event where
 deriving DecidableEq
 
 /--
-Extend an arity table according to an event.
-
-This returns `none` if the event provides an incompatible extension.
-
-For now this just returns the same arity table,
-because the only kind of event that we model is the addition of an axiom,
-which does not extend the arity table.
--/
-def Event.extendArityTable
-    (event : Event) (arities : ArityTable) : Option ArityTable :=
-  match event with
-  | .axiom _ => some arities
-  -- TODO: handle more events
-
-/--
 Extend a package system according to an event.
 
 This returns `none` if the event provides an incompatible extension.
@@ -86,6 +71,21 @@ def Event.extendPackageSystem
     (event : Event) (pkgsys : PackageSystem) : Option PackageSystem :=
   match event with
   | .axiom _ => some pkgsys
+  -- TODO: handle more events
+
+/--
+Extend an arity table according to an event.
+
+This returns `none` if the event provides an incompatible extension.
+
+For now this just returns the same arity table,
+because the only kind of event that we model is the addition of an axiom,
+which does not extend the arity table.
+-/
+def Event.extendArityTable
+    (event : Event) (arities : ArityTable) : Option ArityTable :=
+  match event with
+  | .axiom _ => some arities
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
@@ -156,17 +156,6 @@ theorem History.ofList_toList (hist : History) :
 ----------------------------------------
 
 /--
-Arity table determined by a history.
-
-The empty history determines the initial arity table.
-Each event may extend the arity table.
--/
-def History.arityTable (hist : History) : Option ArityTable :=
-  match hist with
-  | empty => some initialArityTable
-  | extend hist' event => hist'.arityTable.bind event.extendArityTable
-
-/--
 Package system determined by a history.
 
 The empty history determines the initial package system.
@@ -176,3 +165,14 @@ def History.packageSystem (hist : History) : Option PackageSystem :=
   match hist with
   | empty => some initialPackageSystem
   | extend hist' event => hist'.packageSystem.bind event.extendPackageSystem
+
+/--
+Arity table determined by a history.
+
+The empty history determines the initial arity table.
+Each event may extend the arity table.
+-/
+def History.arityTable (hist : History) : Option ArityTable :=
+  match hist with
+  | empty => some initialArityTable
+  | extend hist' event => hist'.arityTable.bind event.extendArityTable
