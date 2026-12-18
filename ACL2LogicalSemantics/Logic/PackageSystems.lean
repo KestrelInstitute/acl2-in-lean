@@ -47,6 +47,8 @@ namespace ACL2.Logic
 ## Packages and Package Systems
 -/
 
+----------------------------------------
+
 /--
 Packages [PDL:3.4].
 
@@ -145,6 +147,8 @@ def Symbol.IsValid (sym : Symbol) (pkgsys : PackageSystem) : Prop :=
 /-!
 ## Validity of Packages and Package Systems
 -/
+
+----------------------------------------
 
 /--
 Validity of a package.
@@ -269,6 +273,83 @@ def Substitution.HasValidVariableSymbols
     (σ : Substitution) (pkgsys : PackageSystem) : Prop :=
   ∀ v t,
     σ.lookup v = some t → v.IsValid pkgsys ∧ t.HasValidVariableSymbols pkgsys
+
+----------------------------------------
+
+/-- Validity of the variable symbols in a variable. -/
+@[simp]
+theorem Term.validVariableSymbols_var (var : Symbol) (pkgsys : PackageSystem) :
+    (Term.var var).HasValidVariableSymbols pkgsys ↔ var.IsValid pkgsys := by
+  simp [Term.HasValidVariableSymbols]
+
+/-- A constant always has valid variable symbols. -/
+@[simp]
+theorem Term.validVariableSymbols_const
+    (const : Constant) (pkgsys : PackageSystem) :
+    (Term.const const).HasValidVariableSymbols pkgsys := by
+  simp [Term.HasValidVariableSymbols]
+
+/-- Validity of the variable symbols in an equality. -/
+@[simp]
+theorem Formula.validVariableSymbols_eq
+    (lhs rhs : Term) (pkgsys : PackageSystem) :
+    (Formula.eq lhs rhs).HasValidVariableSymbols pkgsys ↔
+    lhs.HasValidVariableSymbols pkgsys ∧ rhs.HasValidVariableSymbols pkgsys :=
+  Iff.rfl
+
+/-- Validity of the variable symbols in a negation. -/
+@[simp]
+theorem Formula.validVariableSymbols_not
+    (arg : Formula) (pkgsys : PackageSystem) :
+    (Formula.not arg).HasValidVariableSymbols pkgsys ↔
+    arg.HasValidVariableSymbols pkgsys :=
+  Iff.rfl
+
+/-- Validity of the variable symbols in a disjunction. -/
+@[simp]
+theorem Formula.validVariableSymbols_or
+    (arg1 arg2 : Formula) (pkgsys : PackageSystem) :
+    (Formula.or arg1 arg2).HasValidVariableSymbols pkgsys ↔
+    arg1.HasValidVariableSymbols pkgsys ∧ arg2.HasValidVariableSymbols pkgsys :=
+  Iff.rfl
+
+/--
+Substitution preserves the validity of the variable symbols in terms,
+if the substitution has valid variable symbols.
+-/
+theorem Term.validVariableSymbols_subst
+    {t : Term} {pkgsys : PackageSystem} {σ : Substitution}
+    (ht : t.HasValidVariableSymbols pkgsys)
+    (hσ : σ.HasValidVariableSymbols pkgsys) :
+    (t.subst σ).HasValidVariableSymbols pkgsys := by
+  induction t using Term.HasValidVariableSymbols.induct with
+  | case1 v =>
+    simp only [Term.subst]
+    split
+    · next t' h => exact (hσ v t' h).2
+    · exact ht
+  | case2 c => simp [Term.subst]
+  | case3 f args ih =>
+    simp only [Term.HasValidVariableSymbols] at ht
+    simp only [Term.subst, Term.HasValidVariableSymbols, List.mem_map,
+               forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    exact fun arg harg => ih arg harg (ht arg harg)
+
+/--
+Substitution preserves the validity of the variable symbols in formulas,
+if the substitution has valid variable symbols.
+-/
+theorem Formula.validVariableSymbols_subst
+    {φ : Formula} {pkgsys : PackageSystem} {σ : Substitution}
+    (hφ : φ.HasValidVariableSymbols pkgsys)
+    (hσ : σ.HasValidVariableSymbols pkgsys) :
+    (φ.subst σ).HasValidVariableSymbols pkgsys := by
+  induction φ with
+  | eq lhs rhs =>
+    exact ⟨Term.validVariableSymbols_subst hφ.1 hσ,
+           Term.validVariableSymbols_subst hφ.2 hσ⟩
+  | not arg ih => exact ih hφ
+  | or arg1 arg2 ih1 ih2 => exact ⟨ih1 hφ.1, ih2 hφ.2⟩
 
 --------------------------------------------------------------------------------
 
