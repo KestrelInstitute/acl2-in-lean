@@ -415,6 +415,44 @@ theorem Formula.validVariableSymbols_mono
   | not arg ih => exact ih h
   | or arg1 arg2 ih1 ih2 => exact ⟨ih1 h.1, ih2 h.2⟩
 
+----------------------------------------
+
+/-- A term with valid symbols has valid variable symbols. -/
+theorem Term.validVariableSymbols_of_validSymbols
+    {t : Term} {pkgsys : PackageSystem}
+    (ht : t.HasValidSymbols pkgsys) :
+    t.HasValidVariableSymbols pkgsys := by
+  induction t using Term.HasValidVariableSymbols.induct with
+  | case1 v =>
+    simp only [Term.HasValidSymbols, Term.HasValidVariableSymbols] at ht ⊢
+    exact ht
+  | case2 c => simp
+  | case3 f args ih =>
+    simp only [Term.HasValidSymbols] at ht
+    simp only [Term.HasValidVariableSymbols]
+    exact fun arg harg => ih arg harg (ht.2 arg harg)
+
+/-- A formula with valid symbols has valid variable symbols. -/
+theorem Formula.validVariableSymbols_of_validSymbols
+    {φ : Formula} {pkgsys : PackageSystem}
+    (hφ : φ.HasValidSymbols pkgsys) :
+    φ.HasValidVariableSymbols pkgsys := by
+  induction φ with
+  | eq lhs rhs =>
+    exact ⟨Term.validVariableSymbols_of_validSymbols hφ.1,
+           Term.validVariableSymbols_of_validSymbols hφ.2⟩
+  | not arg ih => exact ih hφ
+  | or arg1 arg2 ih1 ih2 => exact ⟨ih1 hφ.1, ih2 hφ.2⟩
+
+/-- A substitution with valid symbols has valid variable symbols. -/
+theorem Substitution.validVariableSymbols_of_validSymbols
+    {σ : Substitution} {pkgsys : PackageSystem}
+    (hσ : σ.HasValidSymbols pkgsys) :
+    σ.HasValidVariableSymbols pkgsys := by
+  intro v t h
+  exact ⟨(hσ v t h).1,
+         Term.validVariableSymbols_of_validSymbols (hσ v t h).2⟩
+
 --------------------------------------------------------------------------------
 
 /-!
