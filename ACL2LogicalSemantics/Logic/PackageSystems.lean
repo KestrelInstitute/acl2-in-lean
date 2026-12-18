@@ -187,7 +187,17 @@ theorem Package.isValid_of_imports_eq_nil
 
 /-!
 ## Validity of Symbols in Terms, Formulas, and Substitutions
+
+Besides the notion that all (i.e. both variable and function) symbols are valid,
+we also introduce the notion that just the variable symbols are valid.
+The reason is that the validity of the function symbols
+should follow from the validity of the arities
+with respect to an arity table with valid symbols
+(see `ArityTablesValidSymbols.lean`);
+we plan to prove that.
 -/
+
+----------------------------------------
 
 /--
 Validity of the symbols in a term.
@@ -229,11 +239,6 @@ def Substitution.HasValidSymbols
 Validity of the variable symbols in a term.
 
 Every variable symbol must be valid.
-The function symbols are not constrained:
-their validity should follow from the validity of the arities in the term
-with respect to an arity table with valid symbols
-(see `ArityTablesValidSymbols.lean`);
-we plan to prove that.
 -/
 def Term.HasValidVariableSymbols (t : Term) (pkgsys : PackageSystem) : Prop :=
   match t with
