@@ -44,7 +44,7 @@ Build a symbol from two ASCII strings.
 
 The two strings are the package name and the name.
 -/
-def Symbol.fromStrings
+def Symbol.ofStrings
   (pack name : String)
   (_packPrf : pack.all Char.isAscii := by simp [Char.isAscii])
   (_namePrf : name.all Char.isAscii := by simp [Char.isAscii])
@@ -59,7 +59,7 @@ with the given ASCII string as name.
 def lispSym
   (name : String) (namePrf : name.all Char.isAscii := by simp [Char.isAscii])
   : Symbol :=
-  Symbol.fromStrings "COMMON-LISP" name (by simp [Char.isAscii]) namePrf
+  Symbol.ofStrings "COMMON-LISP" name (by simp [Char.isAscii]) namePrf
 
 /--
 Build a symbol in the `ACL2` package
@@ -68,7 +68,7 @@ with the given ASCII string as name.
 def acl2Sym
   (name : String) (namePrf : name.all Char.isAscii := by simp [Char.isAscii])
   : Symbol :=
-  Symbol.fromStrings "ACL2" name (by simp [Char.isAscii]) namePrf
+  Symbol.ofStrings "ACL2" name (by simp [Char.isAscii]) namePrf
 
 --------------------------------------------------------------------------------
 
