@@ -6,7 +6,6 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
-import ACL2LogicalSemantics.ForMathlib
 import ACL2LogicalSemantics.Logic.Substitutions
 
 --------------------------------------------------------------------------------

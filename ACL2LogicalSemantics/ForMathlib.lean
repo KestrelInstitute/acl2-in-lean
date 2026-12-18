@@ -6,10 +6,6 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 
 --------------------------------------------------------------------------------
 
-import Mathlib.Data.String.Defs
-
---------------------------------------------------------------------------------
-
 /-!
 # Mathlib Extensions
 

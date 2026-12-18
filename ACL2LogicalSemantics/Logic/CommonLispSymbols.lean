@@ -7,7 +7,6 @@ Author: Alessandro Coglio (www.alessandrocoglio.info)
 --------------------------------------------------------------------------------
 
 import Mathlib.Data.List.Sort
-import Mathlib.Data.String.Defs
 import ACL2LogicalSemantics.Logic.Syntax
 
 --------------------------------------------------------------------------------
