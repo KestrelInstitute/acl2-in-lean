@@ -94,6 +94,8 @@ def Event.extendPackageSystem
 ## Histories
 -/
 
+----------------------------------------
+
 /--
 Histories [PDL:2].
 
@@ -112,14 +114,46 @@ inductive History where
 deriving DecidableEq
 
 /-- Turn a history into a list of events. -/
-def History.toList (hist : History) : List Event :=
-  match hist with
+def History.toList (hist' : History) : List Event :=
+  match hist' with
   | empty => []
-  | extend hist event => hist.toList ++ [event]
+  | extend hist' event => hist'.toList ++ [event]
 
 /-- Turn a list of events into a history. -/
 def History.ofList (events : List Event) : History :=
   events.foldl History.extend History.empty
+
+----------------------------------------
+
+/--
+Turning a list of events into a history and back
+yields the same list.
+-/
+@[simp]
+theorem History.toList_ofList (events : List Event) :
+    (History.ofList events).toList = events := by
+  induction events using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton events event ih =>
+    simp only [History.ofList, History.toList,
+               List.foldl_append, List.foldl_cons, List.foldl_nil] at ih ⊢
+    rw [ih]
+
+/--
+Turning a history into a list of events and back
+yields the same history.
+-/
+@[simp]
+theorem History.ofList_toList (hist : History) :
+    History.ofList hist.toList = hist := by
+  induction hist with
+  | empty => rfl
+  | extend hist event ih =>
+    simp only [History.toList, History.ofList,
+               List.foldl_append, List.foldl_cons, List.foldl_nil] at ih ⊢
+    rw [ih]
+
+----------------------------------------
 
 /--
 Arity table determined by a history.
