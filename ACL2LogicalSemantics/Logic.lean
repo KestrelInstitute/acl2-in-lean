@@ -18,6 +18,7 @@ import ACL2LogicalSemantics.Logic.ArityTablesValidSymbols
 import ACL2LogicalSemantics.Logic.AbbreviationsValidArities
 import ACL2LogicalSemantics.Logic.AxiomsValidArities
 import ACL2LogicalSemantics.Logic.ProvabilityValidArities
+import ACL2LogicalSemantics.Logic.AbbreviationsValidVariableSymbols
 import ACL2LogicalSemantics.Logic.Histories
 
 --------------------------------------------------------------------------------
