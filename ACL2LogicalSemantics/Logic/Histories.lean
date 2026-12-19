@@ -54,7 +54,7 @@ We start with only one kind of event, namely the addition of an axiom.
 We will add more events later.
 -/
 inductive Event where
-  | axiom (φ : Formula)
+  | newAxiom (φ : Formula)
   -- TODO: add more
 deriving DecidableEq
 
@@ -68,7 +68,7 @@ which does not extend the package system.
 def Event.extendPackageSystem
     (event : Event) (pkgsys : PackageSystem) : PackageSystem :=
   match event with
-  | .axiom _ => pkgsys
+  | newAxiom _ => pkgsys
   -- TODO: handle more events
 
 /--
@@ -81,7 +81,7 @@ which does not extend the arity table.
 def Event.extendArityTable
     (event : Event) (arities : ArityTable) : ArityTable :=
   match event with
-  | .axiom _ => arities
+  | newAxiom _ => arities
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
