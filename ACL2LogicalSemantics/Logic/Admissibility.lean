@@ -23,6 +23,10 @@ but which our formalized definitions do not include.
 For example, the validity of arities and symbols
 is part of the syntax definition in [PDL],
 but not in our formalization, which states those conditions separately.
+
+As explained in `Histories.lean`, not all events are modeled yet.
+Correspondingly, here we only formalize
+the admissibility of the events that are currently modeled.
 -/
 
 --------------------------------------------------------------------------------
@@ -55,6 +59,7 @@ inductive Event.IsAdmissible : Event → History → Prop where
     φ.HasValidArities hist.arityTable →
     φ.HasValidVariableSymbols hist.packageSystem →
     Event.IsAdmissible (.newAxiom φ) hist
+  -- TODO: add more
 
 /--
 Admissibility of a list of events in a history.
