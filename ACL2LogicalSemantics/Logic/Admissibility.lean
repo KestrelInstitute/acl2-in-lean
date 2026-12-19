@@ -98,3 +98,48 @@ def History.IsAdmissible (hist : History) : Prop :=
   | empty => True
   | extend hist' event =>
     History.IsAdmissible hist' ∧ Event.IsAdmissible event hist'
+
+----------------------------------------
+
+/--
+A nonempty list of events is admissible in a history iff
+the first event is admissible in the history
+and the other events are admissible in
+the history extended with the first event.
+-/
+@[simp]
+theorem Events.areAdmissible_cons
+    (event : Event) (events : List Event) (hist : History) :
+    Events.AreAdmissible (event :: events) hist ↔
+    event.IsAdmissible hist ∧
+    Events.AreAdmissible events (.extend hist event) := by
+  constructor
+  · intro h
+    cases h with
+    | cons _ _ _ hevent hevents => exact ⟨hevent, hevents⟩
+  · intro ⟨hevent, hevents⟩
+    exact .cons hist event events hevent hevents
+
+/--
+The history obtained by adding a list of events to a history is admissible iff
+the history is admissible and the events are admissible in it.
+-/
+theorem History.isAdmissible_foldl_extend
+    (events : List Event) (hist : History) :
+    (events.foldl History.extend hist).IsAdmissible ↔
+    hist.IsAdmissible ∧ Events.AreAdmissible events hist := by
+  induction events generalizing hist with
+  | nil => exact ⟨fun h => ⟨h, .nil hist⟩, fun h => h.1⟩
+  | cons event events ih =>
+    rw [List.foldl_cons, ih, Events.areAdmissible_cons]
+    simp only [History.IsAdmissible, and_assoc]
+
+/--
+A history is admissible iff
+its list of events is admissible in the empty history.
+-/
+theorem History.isAdmissible_iff_areAdmissible_toList (hist : History) :
+    hist.IsAdmissible ↔ Events.AreAdmissible hist.toList .empty := by
+  have h := History.isAdmissible_foldl_extend hist.toList .empty
+  rw [← History.ofList, History.ofList_toList] at h
+  simpa [History.IsAdmissible] using h
