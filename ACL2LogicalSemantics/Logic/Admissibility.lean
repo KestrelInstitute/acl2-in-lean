@@ -53,6 +53,11 @@ and which is already proved for the initial arity table).
 According to [PDL:2], an axiom is always admissible.
 But, as discussed in the documentation of this module,
 we add the requirements that [PDL] makes part of the syntax definition.
+
+The definition of this predicate and the one on lists of events
+are currently not mutually recursive,
+but they will be once we formalize the admissibility
+of ACL2's encapsulation events [STD] [man:encapsulate].
 -/
 inductive Event.IsAdmissible : Event → History → Prop where
   | newAxiom (hist : History) (φ : Formula) :
