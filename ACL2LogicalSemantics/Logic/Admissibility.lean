@@ -40,7 +40,11 @@ A new axiom, which consists of a formula,
 must have valid arities and valid variable symbols
 with respect to the arity table and the package system of the history.
 As proved in `ArityTablesValidSymbols.lean`,
-these two conditions also imply the validity of the function symbols.
+these two conditions also imply the validity of the function symbols,
+provided that the function symbols in the arity table are also valid
+(which will be part of the admissibility requirements for
+events that introduce new functions,
+and which is already proved for the initial arity table).
 
 According to [PDL:2], an axiom is always admissible.
 But, as discussed in the documentation of this module,
