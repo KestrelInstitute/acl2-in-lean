@@ -36,6 +36,11 @@ extending that notion to (the symbols in) terms, formulas, and substitutions.
 The valid symbols should be exactly the ones
 that can be written in the `::` notation [PDL:3.4];
 we plan to prove that once that notation is formalized.
+
+We also formalize the related notion of valid package system,
+which involves the validity of symbols in the import lists,
+along with additional conditions.
+We define the initial package system and we prove its validity.
 -/
 
 --------------------------------------------------------------------------------
