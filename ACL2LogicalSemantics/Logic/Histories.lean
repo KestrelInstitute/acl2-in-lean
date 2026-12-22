@@ -17,7 +17,7 @@ import ACL2LogicalSemantics.Logic.PackageSystems
 
 A history is a finite sequence of events [PDL:2],
 with respect to which the admissibility of new events is defined.
-We start by formalizing one kind of event and its handling,
+We start by formalizing some kinds of event and their handling,
 and then we will add more kinds of events.
 
 A history determines an arity table (see `ArityTables.lean`):
@@ -49,39 +49,50 @@ and how they extend the arity table and the package system.
 /--
 Events [PDL:2].
 
-We start with only one kind of event, namely the addition of an axiom.
+We have the following kinds of events:
+- The addition of an arbitrary formula as axiom.
+- The addition of a package definition.
+  In [PDL:12], the import list is given as a term
+  that must evaluate to a list of symbols.
+  We plan to formalize that at a higher layer,
+  built on top of events and their admissibility;
+  here we use a list of symbols directly, via the `Package` type.
 
 We will add more events later.
 -/
 inductive Event where
   | newAxiom (φ : Formula)
+  | newPackage (pkg : Package)
   -- TODO: add more
 deriving DecidableEq
 
 /--
 Extend a package system according to an event.
 
-For now this just returns the same package system,
-because the only kind of event that we model is the addition of an axiom,
-which does not extend the package system.
+The only kind of event that actually extends the package system
+is the addition of a package definition.
+There is no validity check here;
+that is done as part of the notion of admissibility.
 -/
 def Event.extendPackageSystem
     (event : Event) (pkgsys : PackageSystem) : PackageSystem :=
   match event with
   | newAxiom _ => pkgsys
+  | newPackage pkg => pkgsys.extend pkg
   -- TODO: handle more events
 
 /--
 Extend an arity table according to an event.
 
 For now this just returns the same arity table,
-because the only kind of event that we model is the addition of an axiom,
-which does not extend the arity table.
+because the kinds of events that we currently model
+do not extend the arity table.
 -/
 def Event.extendArityTable
     (event : Event) (arities : ArityTable) : ArityTable :=
   match event with
   | newAxiom _ => arities
+  | newPackage _ => arities
   -- TODO: handle more events
 
 --------------------------------------------------------------------------------
