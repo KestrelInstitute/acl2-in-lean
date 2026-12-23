@@ -205,11 +205,24 @@ Nonetheless, we include the restriction here,
 which should let us prove that
 for every symbol `s` valid in an admissible history,
 `Term.symbol s` provably has the package name and the name of `s`.
+
+None of the imported symbols can have the name `"ACL2-PKG-WITNESS"`.
+This is not in [PDL], where it is not needed.
+But it is in [impl] (though not in [man:defpkg]),
+where it is needed because `PKG-WITNESS` must return a symbol
+with `"ACL2-PKG-WITNESS"` as name
+and with the argument of `PKG-WITNESS` as the package name
+(assuming a non-empty package name, as required by the previous restriction):
+if a symbol with that name were imported by a package,
+these properties of `PKG-WITNESS` would fail for that package.
+This restriction seems needed in our formalization of the logic too,
+which follows [impl] in regard to `PKG-WITNESS`.
 -/
 def Package.IsValid (pkg : Package) (pkgsys : PackageSystem) : Prop :=
   pkg.name ≠ [] ∧
   pkg.name ∉ pkgsys.toList.map (·.name) ∧
   (pkg.imports.map (·.name)).Nodup ∧
+  "ACL2-PKG-WITNESS".toUTF8.data.toList ∉ pkg.imports.map (·.name) ∧
   ∀ sym ∈ pkg.imports, sym.IsValid pkgsys
 
 /--
@@ -567,6 +580,7 @@ because their names are non-empty
 and differ from the ones of the preceding packages.
 So is the `ACL2` package, because in addition
 its imports have distinct names,
+none of which is `ACL2-PKG-WITNESS`,
 and they are symbols of the `COMMON-LISP` package, which has no imports.
 -/
 theorem PackageSystem.isValid_initialPackageSystem :
@@ -581,6 +595,7 @@ theorem PackageSystem.isValid_initialPackageSystem :
   · exact Package.isValid_of_imports_eq_nil (by decide) (by decide) rfl
   · refine ⟨by decide, by decide,
             nodup_map_name_commonLispSymbolsFromMainLispPackage,
+            by decide +kernel,
             fun sym hsym => ?_⟩
     simp only [acl2Package, commonLispSymbolsFromMainLispPackage,
                List.mem_map] at hsym
