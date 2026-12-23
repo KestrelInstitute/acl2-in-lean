@@ -184,11 +184,30 @@ Validity of a package.
 A package with the same name must not be already in the system,
 and the import list must consist of valid symbols in the system
 (prior to adding the package)
-with no duplicate names among the symbols.
+with no duplicate names among the symbols [PDL:12].
 (In the example in the documentation of `Symbol.IsValid`,
 this ensures that `Q` and `P` differ.)
+
+The name of the package must not be empty [man:defpkg].
+This is not stated in [PDL],
+but it is actually needed there to avoid a logical inconsistency.
+In [impl], the restriction is also needed to avoid logical inconsistency,
+due to evaluation being used in formal proofs.
+Our formalization of the logic
+should not actually need this restriction for consistency
+(but we have not proved that):
+it would be simply the case that
+a package whose name is the empty string has no symbols,
+i.e. we cannot construct any term that is provably a symbol
+and such that the application of `SYMBOL-PACKAGE-NAME` to the term
+is provably equal to `""`.
+Nonetheless, we include the restriction here,
+which should let us prove that
+for every symbol `s` valid in an admissible history,
+`Term.symbol s` provably has the package name and the name of `s`.
 -/
 def Package.IsValid (pkg : Package) (pkgsys : PackageSystem) : Prop :=
+  pkg.name ≠ [] ∧
   pkg.name ∉ pkgsys.toList.map (·.name) ∧
   (pkg.imports.map (·.name)).Nodup ∧
   ∀ sym ∈ pkg.imports, sym.IsValid pkgsys
@@ -207,13 +226,14 @@ def PackageSystem.IsValid (pkgsys : PackageSystem) : Prop :=
 
 ----------------------------------------
 
-/-- A package without imports is valid if its name is new. -/
+/-- A package without imports is valid if its name is non-empty and new. -/
 theorem Package.isValid_of_imports_eq_nil
     {pkg : Package} {pkgsys : PackageSystem}
+    (hne : pkg.name ≠ [])
     (hname : pkg.name ∉ pkgsys.toList.map (·.name))
     (himports : pkg.imports = []) :
     pkg.IsValid pkgsys := by
-  simp [Package.IsValid, hname, himports]
+  simp [Package.IsValid, hne, hname, himports]
 
 --------------------------------------------------------------------------------
 
@@ -543,7 +563,8 @@ def initialPackageSystem : PackageSystem :=
 The initial package system is valid.
 
 The four packages without imports are valid
-because their names differ from the ones of the preceding packages.
+because their names are non-empty
+and differ from the ones of the preceding packages.
 So is the `ACL2` package, because in addition
 its imports have distinct names,
 and they are symbols of the `COMMON-LISP` package, which has no imports.
@@ -556,14 +577,15 @@ theorem PackageSystem.isValid_initialPackageSystem :
         acl2InputChannelPackage).extend acl2OutputChannelPackage := rfl
   simp only [h, PackageSystem.IsValid, true_and]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
-  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
-  · refine ⟨by decide, nodup_map_name_commonLispSymbolsFromMainLispPackage,
+  · exact Package.isValid_of_imports_eq_nil (by decide) (by decide) rfl
+  · exact Package.isValid_of_imports_eq_nil (by decide) (by decide) rfl
+  · refine ⟨by decide, by decide,
+            nodup_map_name_commonLispSymbolsFromMainLispPackage,
             fun sym hsym => ?_⟩
     simp only [acl2Package, commonLispSymbolsFromMainLispPackage,
                List.mem_map] at hsym
     obtain ⟨name, -, rfl⟩ := hsym
     exact ⟨lispPackage, by simp [PackageSystem.toList], rfl,
            by simp [lispPackage]⟩
-  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
-  · exact Package.isValid_of_imports_eq_nil (by decide) rfl
+  · exact Package.isValid_of_imports_eq_nil (by decide) (by decide) rfl
+  · exact Package.isValid_of_imports_eq_nil (by decide) (by decide) rfl
